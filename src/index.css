@@ -32,3 +32,67 @@
   animation: scrollX 60s linear infinite;
 }
 
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
+  will-change: transform;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50%       { transform: translate3d(0, -10px, 0); }
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes shimmerSlide {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* Content visibility utility classes for below-the-fold layout offloading (Modern Web Guidance: defer-rendering-heavy-content) */
+.cv-auto-sm {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 350px;
+}
+.cv-auto-md {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 650px;
+}
+.cv-auto-lg {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 850px;
+}
+
+/* Accessible high-contrast button and section backgrounds */
+.bg-contrast-orange {
+  background-color: #c2410c;
+}
+.bg-contrast-dark {
+  background-color: #072444;
+}

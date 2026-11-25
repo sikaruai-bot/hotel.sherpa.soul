@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
 import { BedIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import api from "../Utils/api";
@@ -8,6 +7,7 @@ import api from "../Utils/api";
 import { rooms as defaultFallbackRooms } from "../HelperComponents/RoomsData";
 import { useCMS } from "../../Context/CMSContext";
 import { useExchangeRate } from "../../Hooks/useExchangeRate";
+import { trackBookingClick } from "../Analytics/pixelEvents";
 
 const RoomsCard = () => {
   const { rooms: cmsRooms, media, sitePhotos } = useCMS();
@@ -400,13 +400,13 @@ const RoomsCard = () => {
                 <div className="flex items-baseline justify-between pt-1">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-gray-400 line-through">${room.price}</span>
+                      <span className="text-xs text-slate-500 line-through">${room.price}</span>
                       <span className="text-xl font-bold text-[#01366E]">
                         ${Math.round(room.price * 0.9)} USD
                       </span>
                       <span className="text-xs text-gray-500">{t("roomsCard.perNight", "/ night")}</span>
                     </div>
-                    <span className="text-[10px] font-bold text-emerald-600 block">
+                    <span className="text-[10px] font-bold text-emerald-700 block">
                       {t("roomsCard.directOff", "10% Direct OFF")}
                     </span>
                   </div>
@@ -417,14 +417,40 @@ const RoomsCard = () => {
 
                  {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-3 pt-3 border-t border-gray-100">
-                  <Link to={`/room/${room.slug || room.id}`} className="flex-1">
+                  <Link
+                    to={`/room/${room.slug || room.id}`}
+                    onClick={() =>
+                      trackBookingClick("rooms_page_details", {
+                        room_name: room.name,
+                        room_type: room.name,
+                        room_id: room.slug || room.id,
+                        price: room.price,
+                        source_page: "/rooms",
+                        cta_text: t("room.details"),
+                      })
+                    }
+                    className="flex-1"
+                  >
                     <button
                       className="w-full px-4 py-2.5 border text-sm rounded-lg font-medium transition-all duration-300 border-[#01366E] text-[#01366E] hover:bg-blue-50 hover:shadow-md"
                     >
                       {t("room.details")}
                     </button>
                   </Link>
-                  <Link to={`/book/${room.slug || room.id}`} className="flex-1">
+                  <Link
+                    to={`/book/${room.slug || room.id}`}
+                    onClick={() =>
+                      trackBookingClick("rooms_page_book_card", {
+                        room_name: room.name,
+                        room_type: room.name,
+                        room_id: room.slug || room.id,
+                        price: room.price,
+                        source_page: "/rooms",
+                        cta_text: t("room.book"),
+                      })
+                    }
+                    className="flex-1"
+                  >
                     <button
                       className="w-full px-4 py-2.5 text-white rounded-lg font-medium text-sm transition-all duration-300 transform bg-[#01366E] hover:bg-[#072340] hover:shadow-lg hover:scale-105"
                     >
@@ -516,26 +542,6 @@ const RoomsCard = () => {
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translate3d(0, 30px, 0);
-          }
-          to {
-            opacity: 1;
-            transform: translate3d(0, 0, 0);
-          }
-        }
-
-        .line-clamp-2 {
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-      `}</style>
     </div>
   );
 };

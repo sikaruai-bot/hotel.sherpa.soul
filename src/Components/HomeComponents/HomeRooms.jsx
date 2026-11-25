@@ -4,7 +4,7 @@ import { Users, Bed, Wifi, Wind, Bath, Utensils, CheckCircle2, ArrowRight, Calen
 import { useTranslation } from "react-i18next";
 const BookingModal = lazy(() => import("../HelperComponents/BookingModal"));
 import { trackBookingClick } from "../Analytics/pixelEvents";
-import { HOTEL_PRESET_PHOTOS } from "../CMS/mediaUtils";
+import { HOTEL_PRESET_PHOTOS } from "../CMS/presetPhotos";
 import { useCMS } from "../../Context/CMSContext";
 import { rooms as defaultRooms } from "../HelperComponents/RoomsData";
 import { useExchangeRate } from "../../Hooks/useExchangeRate";
@@ -100,7 +100,14 @@ export default function HomeRooms() {
 
   const handleOpenBooking = (room) => {
     setSelectedRoomForModal(room);
-    trackBookingClick("home_rooms_card", { room_name: room.name, room_id: room.id });
+    trackBookingClick("home_rooms_card", {
+      room_name: room.name,
+      room_type: room.name,
+      room_id: room.id,
+      price: room.priceUsd,
+      source_page: "/",
+      cta_text: "Check Availability",
+    });
     setIsBookingModalOpen(true);
   };
 
@@ -109,7 +116,7 @@ export default function HomeRooms() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 mb-3 rounded-full bg-orange-50 border border-orange-200 text-xs text-[#FB6C01] font-bold shadow-sm uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 mb-3 rounded-full bg-orange-50 border border-orange-200 text-xs text-[#c2410c] font-bold shadow-sm uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t("homeRoomsData.badge", "Room Types & Current Rates")}</span>
           </div>
@@ -131,7 +138,7 @@ export default function HomeRooms() {
               }`}
             >
               {room.popular && (
-                <div className="absolute top-3 left-3 z-10 bg-[#FB6C01] text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
+                <div className="absolute top-3 left-3 z-10 bg-[#c2410c] text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
                   {t("homeRoomsData.mostPopular", "Most Popular")}
                 </div>
               )}
@@ -164,7 +171,7 @@ export default function HomeRooms() {
 
                   <div className="space-y-1.5 text-xs text-slate-600 mb-3.5">
                     <div className="flex items-center gap-2">
-                      <Bed className="w-4 h-4 text-[#FB6C01] flex-shrink-0" />
+                      <Bed className="w-4 h-4 text-[#c2410c] flex-shrink-0" />
                       <span className="font-semibold text-slate-800">{t("homeRoomsData.bedLabel", "Bed:")}</span>
                       <span>{room.bedType}</span>
                     </div>
@@ -190,7 +197,7 @@ export default function HomeRooms() {
                     </span>
                     {room.facilities.map((fac, idx) => (
                       <div key={idx} className="flex items-center gap-2 text-xs text-slate-700">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
                         <span>{fac}</span>
                       </div>
                     ))}
@@ -202,6 +209,16 @@ export default function HomeRooms() {
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       to={`/room/${room.slug || room.id}`}
+                      onClick={() =>
+                        trackBookingClick("home_rooms_details", {
+                          room_name: room.name,
+                          room_type: room.name,
+                          room_id: room.id,
+                          price: room.priceUsd,
+                          source_page: "/",
+                          cta_text: "View Details",
+                        })
+                      }
                       className="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1 min-h-[44px]"
                     >
                       <span>{t("homeRoomsData.viewDetails", "View Details")}</span>
@@ -210,7 +227,7 @@ export default function HomeRooms() {
 
                     <button
                       onClick={() => handleOpenBooking(room)}
-                      className="w-full py-2.5 px-3 rounded-xl bg-[#FB6C01] hover:bg-[#E05A00] text-white text-xs sm:text-sm font-bold shadow-md transition-colors flex items-center justify-center gap-1 min-h-[44px]"
+                      className="w-full py-2.5 px-3 rounded-xl bg-[#c2410c] hover:bg-[#E05A00] text-white text-xs sm:text-sm font-bold shadow-md transition-colors flex items-center justify-center gap-1 min-h-[44px]"
                     >
                       <Calendar className="w-3.5 h-3.5" />
                       <span>{t("homeRoomsData.checkAvailability", "Check Availability")}</span>

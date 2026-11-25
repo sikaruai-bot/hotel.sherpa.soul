@@ -87,7 +87,7 @@ export default function LanguageSwitcher() {
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        aria-label={`Current language: ${currentLanguage.name}. Click to change language`}
+        aria-label={`${currentLanguage.label} ${currentLanguage.name} - Change language`}
         title="Change language"
         className="group flex items-center gap-2 md:gap-4 px-2 py-1 bg-white/90 backdrop-blur-md border border-gray-200/50 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500/30 active:scale-95"
       >

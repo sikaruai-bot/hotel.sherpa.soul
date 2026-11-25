@@ -36,7 +36,7 @@ export default function HomeStats() {
     <section className="py-16 bg-white border-b border-slate-100 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-[#FB6C01] text-xs font-semibold tracking-wide uppercase mb-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-[#c2410c] text-xs font-semibold tracking-wide uppercase mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t("homeStatsPillars.badge", "Why Stay at Hotel Sherpa Soul")}</span>
           </div>
@@ -58,7 +58,7 @@ export default function HomeStats() {
                 <div className="w-13 h-13 rounded-xl bg-white border border-slate-200 flex items-center justify-center mb-5 group-hover:border-orange-200 transition-colors duration-300 shadow-xs">
                   {pillar.icon}
                 </div>
-                <span className="text-xs font-bold text-[#FB6C01] uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-[#c2410c] uppercase tracking-wider block mb-1">
                   {pillar.badge}
                 </span>
                 <h3 className="text-lg font-bold text-slate-900 mb-2 leading-snug">

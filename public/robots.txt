@@ -2,12 +2,35 @@
 User-agent: *
 Allow: /
 
-# Disallow internal backend, api, and admin routes
+# Allow canonical slug-based rooms
+Allow: /room/budget-family-room
+Allow: /room/deluxe-room
+Allow: /room/family-room
+
+# Disallow numeric room IDs (duplicate content)
+Disallow: /room/[0-9]+
+Disallow: /room/*0*
+Disallow: /room/*1*
+Disallow: /room/*2*
+Disallow: /room/*3*
+Disallow: /room/*4*
+Disallow: /room/*5*
+Disallow: /room/*6*
+Disallow: /room/*7*
+Disallow: /room/*8*
+Disallow: /room/*9*
+
+# Disallow internal backend, api, admin, and PMS
 Disallow: /api/
 Disallow: /cms/
 Disallow: /site-admin/
+Disallow: /admin/
 Disallow: /admin
+Disallow: /pms/
 Disallow: /pms
+Disallow: /dashboard/
+Disallow: /dashboard
+Disallow: /staff/
 Disallow: /staff
 
 # Sitemap Location

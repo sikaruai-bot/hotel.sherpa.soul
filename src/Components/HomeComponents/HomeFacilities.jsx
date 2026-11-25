@@ -126,7 +126,7 @@ export default function HomeFacilities() {
               />
             </div>
             <div className="p-6 sm:p-8 space-y-3">
-              <span className="text-xs font-bold text-[#FB6C01] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#c2410c] uppercase tracking-wider">
                 {t("facilitiesSection.card1Badge", "Self-Catering Convenience")}
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-[#01366E]">
@@ -151,7 +151,7 @@ export default function HomeFacilities() {
               />
             </div>
             <div className="p-6 sm:p-8 space-y-3">
-              <span className="text-xs font-bold text-[#FB6C01] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#c2410c] uppercase tracking-wider">
                 {t("facilitiesSection.card2Badge", "Always Available")}
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-[#01366E]">

@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/prerender.cjs && node scripts/verify-pixel.cjs",
     "lint": "eslint .",
     "preview": "vite preview",
+    "audit:ci": "node scripts/ci_lighthouse_gate.cjs",
     "backup": "node scripts/create_backup.cjs",
     "backup:db": "node scripts/backup_database.cjs",
     "restore": "node scripts/emergency_restore.cjs"

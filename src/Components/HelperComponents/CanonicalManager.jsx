@@ -26,6 +26,8 @@ const DEFAULT_ROUTE_TITLES = {
   "/terms-and-conditions": "Terms of Service & Booking Policies | Hotel Sherpa Soul",
   "/cancellation-policy": "Cancellation Policy | Hotel Sherpa Soul Kathmandu",
   "/guest-guide": "Guest Guide & House Rules | Hotel Sherpa Soul",
+  "/reviews": "Guest Reviews & Verified Stays | Hotel Sherpa Soul Thamel Kathmandu",
+  "/reviews/new": "Write a Verified Guest Review | Hotel Sherpa Soul Thamel Kathmandu",
 };
 
 const DEFAULT_ROUTE_DESCRIPTIONS = {
@@ -49,6 +51,8 @@ const DEFAULT_ROUTE_DESCRIPTIONS = {
   "/terms-and-conditions": "Review Terms of Service, check-in policies, quiet hours guidelines, and direct booking discount terms at Hotel Sherpa Soul in Thamel Bhagawati Marg, Kathmandu.",
   "/cancellation-policy": "Review Terms of Service, check-in policies, quiet hours guidelines, and direct booking discount terms at Hotel Sherpa Soul in Thamel Bhagawati Marg, Kathmandu.",
   "/guest-guide": "Official guest guide and house rules for Hotel Sherpa Soul in Thamel, Kathmandu. Find Wi-Fi details, check-in instructions, quiet hours, and reception help.",
+  "/reviews": "Read authentic, verified guest reviews of Hotel Sherpa Soul in Thamel, Kathmandu. Real traveler feedback on our quiet rooms, hot showers, and Himalayan hospitality.",
+  "/reviews/new": "Share your genuine stay experience at Hotel Sherpa Soul in Thamel Kathmandu. Verified booking review submission with AI grammar assistance.",
 };
 
 /**
@@ -70,8 +74,28 @@ export default function CanonicalManager() {
       cleanPath = cleanPath.slice(0, -1);
     }
 
+    // Map numeric / legacy paths to canonical slug URLs
+    let resolvedPath = cleanPath;
+    if (cleanPath === "/room/1" || cleanPath === "/room/101" || cleanPath === "/room/203" || cleanPath === "/room/303") {
+      resolvedPath = "/room/budget-family-room";
+    } else if (cleanPath === "/room/2" || cleanPath === "/room/201" || cleanPath === "/room/301") {
+      resolvedPath = "/room/deluxe-room";
+    } else if (cleanPath === "/room/3" || cleanPath === "/room/202" || cleanPath === "/room/302") {
+      resolvedPath = "/room/family-room";
+    } else if (/^\/room\/\d+$/.test(cleanPath)) {
+      resolvedPath = "/rooms";
+    } else if (cleanPath === "/book/1" || cleanPath === "/book/101") {
+      resolvedPath = "/book/budget-family-room";
+    } else if (cleanPath === "/book/2" || cleanPath === "/book/201") {
+      resolvedPath = "/book/deluxe-room";
+    } else if (cleanPath === "/book/3" || cleanPath === "/book/301") {
+      resolvedPath = "/book/family-room";
+    } else if (/^\/book\/\d+$/.test(cleanPath)) {
+      resolvedPath = "/book-now";
+    }
+
     const baseUrl = (seo?.global?.canonicalBase || DEFAULT_BASE_URL).replace(/\/$/, "");
-    const canonicalUrl = `${baseUrl}${cleanPath === "/" ? "/" : cleanPath}`;
+    const canonicalUrl = `${baseUrl}${resolvedPath === "/" ? "/" : resolvedPath}`;
 
     // Helper to update or create a meta tag
     const setMetaTag = (attr, key, content) => {

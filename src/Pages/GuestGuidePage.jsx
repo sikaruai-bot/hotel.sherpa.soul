@@ -910,7 +910,7 @@ export default function GuestGuidePage() {
 
               {/* Website */}
               <a
-                href="https://www.hotelsherpasoul.com"
+                href="https://hotelsherpasoul.com"
                 className="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-all flex items-start gap-3 group"
               >
                 <div className="p-2.5 rounded-xl bg-[#FB6C01] text-white flex-shrink-0">
@@ -919,7 +919,7 @@ export default function GuestGuidePage() {
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-slate-600">{t("guestGuide.contact.websiteLabel", "Official Website")}</div>
                   <div className="text-base font-bold text-slate-900 group-hover:text-[#01366E] transition-colors">
-                    www.hotelsherpasoul.com
+                    hotelsherpasoul.com
                   </div>
                   <div className="text-xs text-slate-500 mt-0.5">{t("guestGuide.contact.websiteSub", "Visit official website →")}</div>
                 </div>

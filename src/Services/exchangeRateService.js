@@ -47,9 +47,9 @@ export async function getUsdToNprRate() {
 
   inflightFetchPromise = (async () => {
     try {
-      const response = await fetch("https://open.er-api.com/v6/latest/USD");
-      if (!response.ok) {
-        throw new Error(`Exchange rate API HTTP error: ${response.status}`);
+      const response = await fetch("https://open.er-api.com/v6/latest/USD").catch(() => null);
+      if (!response || !response.ok) {
+        throw new Error(`Exchange rate API HTTP error: ${response ? response.status : 'offline'}`);
       }
       const data = await response.json();
       const nprRate = data?.rates?.NPR;
@@ -67,11 +67,13 @@ export async function getUsdToNprRate() {
       }
       throw new Error("Invalid rate payload from primary API");
     } catch (err) {
-      console.warn("Primary exchange rate API failed, trying fallback source or emergency rate:", err);
+      if (process.env.NODE_ENV === "development") {
+        console.warn("Primary exchange rate API failed, trying fallback source or emergency rate:", err);
+      }
       // Try secondary API as backup
       try {
-        const backupRes = await fetch("https://api.exchangerate-api.com/v4/latest/USD");
-        if (backupRes.ok) {
+        const backupRes = await fetch("https://api.exchangerate-api.com/v4/latest/USD").catch(() => null);
+        if (backupRes && backupRes.ok) {
           const backupData = await backupRes.json();
           const backupRate = backupData?.rates?.NPR;
           if (typeof backupRate === "number" && backupRate > 0) {
@@ -85,7 +87,9 @@ export async function getUsdToNprRate() {
           }
         }
       } catch (backupErr) {
-        console.warn("Secondary exchange rate API failed:", backupErr);
+        if (process.env.NODE_ENV === "development") {
+          console.warn("Secondary exchange rate API failed:", backupErr);
+        }
       }
 
       // Check if stale cache exists

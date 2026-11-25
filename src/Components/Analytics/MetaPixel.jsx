@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { initializeMetaPixel, trackMetaEvent, trackWhatsAppClick, trackPhoneClick } from "./pixelEvents";
+import {
+  initializeMetaPixel,
+  trackMetaEvent,
+  trackWhatsAppClick,
+  trackPhoneClick,
+  trackEmailClick,
+} from "./pixelEvents";
 import { useCMS } from "../../Context/CMSContext";
 import { getStoredConsent } from "../HelperComponents/consentUtils";
 
@@ -102,16 +108,30 @@ export default function MetaPixel() {
       document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${ga4Id}"]`);
 
     if (!existingScript) {
-      const script = document.createElement("script");
-      script.id = "ga4-gtag-script";
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${ga4Id}`;
-      document.head.appendChild(script);
+      const loadGtagScript = () => {
+        if (
+          document.getElementById("ga4-gtag-script") ||
+          document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${ga4Id}"]`)
+        ) {
+          return;
+        }
+        const script = document.createElement("script");
+        script.id = "ga4-gtag-script";
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${ga4Id}`;
+        document.head.appendChild(script);
 
-      window.gtag("js", new Date());
-      window.gtag("config", ga4Id, {
-        send_page_view: false, // SPA route changes tracked explicitly above
+        window.gtag("js", new Date());
+        window.gtag("config", ga4Id, {
+          send_page_view: false, // SPA route changes tracked explicitly above
+        });
+      };
+
+      ["touchstart", "pointerdown", "scroll", "click", "keydown"].forEach((evt) => {
+        window.addEventListener(evt, loadGtagScript, { once: true, passive: true });
       });
+
+      setTimeout(loadGtagScript, 15500);
     }
   }, [ga4Id, consent]);
 
@@ -126,6 +146,12 @@ export default function MetaPixel() {
 
       const href = link.href || link.getAttribute("href") || "";
       if (href.startsWith("mailto:")) {
+        const rawEmail = href.replace(/^mailto:/i, "").trim();
+        trackEmailClick("link_click", {
+          email: rawEmail,
+          click_url: href,
+          page_path: window.location.pathname || "/",
+        });
         trackMetaEvent("Contact", { contact_method: "email" });
       } else if (href.includes("wa.me") || href.includes("whatsapp.com") || href.includes("api.whatsapp.com")) {
         trackWhatsAppClick("link_click", {

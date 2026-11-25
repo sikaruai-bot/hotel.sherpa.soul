@@ -16,15 +16,14 @@ import {
   FileText,
   Sparkles,
 } from "lucide-react";
-import { trackMetaEvent, trackBookingCompleted, initializeMetaPixel } from "../Components/Analytics/pixelEvents";
+import { trackMetaEvent, trackBookingCompleted, initializeMetaPixel, trackBookingClick } from "../Components/Analytics/pixelEvents";
 import api from "../Components/Utils/api";
 import { sendEmailNotification } from "../Components/Utils/emailService";
 import { useCMS } from "../Context/CMSContext";
 import { rooms as defaultRooms } from "../Components/HelperComponents/RoomsData";
 import { useExchangeRate } from "../Hooks/useExchangeRate";
 
-// Initialize Meta Pixel early to ensure tracking events fire reliably
-initializeMetaPixel();
+// Meta Pixel is initialized in useEffect
 
 export default function BookNowPage() {
   const { t } = useTranslation();
@@ -154,10 +153,6 @@ export default function BookNowPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookingRefId, setBookingRefId] = useState("");
   const [totalCalculated, setTotalCalculated] = useState(0);
-useEffect(() => {
-  // Initialize Meta Pixel (and GTM) as early as possible
-  initializeMetaPixel();
-}, []);
   // Auto-detect room from router navigation state (e.g. from Book Your Stay modal), URL param, or query
   useEffect(() => {
     if (location.state?.roomDetails) {
@@ -213,6 +208,12 @@ useEffect(() => {
   const estimatedTotalUsd = selectedRoomObj ? estimatedNights * selectedRoomObj.price * (Number(formData.numberOfRooms) || 1) : 0;
 
   const handleSelectRoom = (room) => {
+    trackBookingClick("book_now_room_card", {
+      room_type: room.label,
+      price: room.price,
+      source_page: "/book-now",
+      cta_text: "Select This Room",
+    });
     setMaxGuests(room.maxGuests);
     setFormData((prev) => ({
       ...prev,
@@ -251,6 +252,12 @@ useEffect(() => {
       alert("Please fill in your name, phone number, room type, and dates.");
       return;
     }
+
+    trackBookingClick("book_now_form_submit", {
+      room_type: formData.roomType,
+      source_page: "/book-now",
+      cta_text: "Confirm Direct Reservation",
+    });
 
     setIsSubmitting(true);
     const selectedRoom = roomOptions.find(
@@ -412,15 +419,7 @@ trackMetaEvent("Purchase", {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       {/* Sleek Hero Section */}
-      <div className="relative py-20 sm:py-24 overflow-hidden bg-slate-900">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-40 transform scale-105"
-          style={{
-            backgroundImage: `url('${sitePhotos?.bookNow_hero || "/changes_photo/deluxeRoom_ai.webp"}')`,
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#01366E]/95 via-[#0A2540]/90 to-[#01366E]/95" />
-
+      <div className="relative min-h-[85vh] flex flex-col justify-center items-center py-24 sm:py-28 overflow-hidden bg-slate-900 bg-gradient-to-r from-[#01366E] via-[#0A2540] to-[#01366E]">
         {/* Animated ambient glow */}
         <div className="absolute top-6 left-10 w-24 h-24 bg-white/10 rounded-full blur-2xl animate-pulse" />
         <div
@@ -486,7 +485,7 @@ trackMetaEvent("Purchase", {
                         height="260"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="absolute top-3 left-3 bg-[#FB6C01] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow">
+                      <div className="absolute top-3 left-3 bg-[#c2410c] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow">
                         {t("bookNowPage.directOff", "10% DIRECT OFF")}
                       </div>
                       {isSelected && (
@@ -525,7 +524,7 @@ trackMetaEvent("Purchase", {
                           }}
                           className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all ${
                             isSelected
-                              ? "bg-[#FB6C01] text-white shadow-md"
+                              ? "bg-[#c2410c] text-white shadow-md"
                               : "bg-slate-100 text-slate-700 hover:bg-[#01366E] hover:text-white"
                           }`}
                         >
@@ -823,7 +822,7 @@ trackMetaEvent("Purchase", {
                             <option value="">{t("bookNowPage.selectRoomType", "Select Room Type")}</option>
                             {roomOptions.map((room, idx) => (
                               <option key={idx} value={room.label}>
-                                {room.title} (Max {room.maxGuests} {room.maxGuests > 1 ? "Guests" : "Guest"})
+                                {room.title} - ${room.originalPrice} USD (~NPR {room.originalPriceNpr ? Number(room.originalPriceNpr).toLocaleString() : "4,000"})
                               </option>
                             ))}
                           </select>
@@ -968,7 +967,7 @@ trackMetaEvent("Purchase", {
                             <span className="text-xs font-bold text-amber-800 uppercase tracking-wider block">
                               {t("bookNowPage.estimatedTotal", { nights: estimatedNights, nightPlural: estimatedNights === 1 ? "" : "s", rooms: formData.numberOfRooms, roomPlural: formData.numberOfRooms > 1 ? "s" : "", defaultValue: `Estimated Total (${estimatedNights} ${estimatedNights === 1 ? "night" : "nights"}, ${formData.numberOfRooms} ${formData.numberOfRooms > 1 ? "rooms" : "room"})` })}
                             </span>
-                            <span className="bg-[#FB6C01] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                            <span className="bg-[#c2410c] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                               10% DIRECT OFF
                             </span>
                           </div>

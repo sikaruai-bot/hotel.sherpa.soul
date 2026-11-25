@@ -2,6 +2,27 @@ const envPixelId = typeof import.meta !== "undefined" && import.meta.env ? impor
 const DEFAULT_META_PIXEL_IDS = envPixelId ? [envPixelId] : ["1022329224109595"];
 const initializedPixelIds = new Set();
 
+export const isDebugMode = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    const hostname = window.location.hostname;
+    if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".local")) {
+      return true;
+    }
+    if (window.location.search && window.location.search.includes("debug_ga4=true")) {
+      return true;
+    }
+    if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.DEV) {
+      return true;
+    }
+    if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_GA4_DEBUG === "true") {
+      return true;
+    }
+  } catch (e) {}
+  return false;
+};
+
+
 const getConsent = () => {
   if (typeof window === "undefined") return null;
   try {
@@ -107,6 +128,7 @@ export const trackEvent = (eventName, parameters = {}) => {
       PageView: "page_view",
       InitiateCheckout: "begin_booking",
       begin_booking: "begin_booking",
+      booking_click: "booking_click",
       Lead: "generate_lead",
       Purchase: "purchase",
       purchase: "purchase",
@@ -122,6 +144,7 @@ export const trackEvent = (eventName, parameters = {}) => {
       phone_call_click: "phone_call_click",
       EmailClick: "email_click",
       email_click: "email_click",
+      review_submit: "review_submit",
       OtaClick: "ota_click",
       ota_click: "ota_click",
       GoogleMapsClick: "maps_click",
@@ -164,7 +187,7 @@ export const trackBookingCompleted = ({
     booking_id: refId,
     transaction_id: refId,
     page_path: currentPath,
-    debug_mode: true, // Guarantees real-time display in GA4 DebugView
+    ...(isDebugMode() ? { ...(isDebugMode() ? { debug_mode: true } : {}), } : {}),
     ...extra,
   };
 
@@ -204,7 +227,7 @@ export const trackBookingCompleted = ({
       transaction_id: refId,
       value: numValue,
       currency,
-      debug_mode: true,
+      ...(isDebugMode() ? { debug_mode: true } : {}),
       items: [
         {
           item_name: roomTypeStr,
@@ -226,7 +249,7 @@ export const trackBookingCompleted = ({
         transaction_id: refId,
         value: numValue,
         currency,
-        debug_mode: true,
+        ...(isDebugMode() ? { debug_mode: true } : {}),
         items: [
           {
             item_name: roomTypeStr,
@@ -265,26 +288,29 @@ export const trackBookingCompleted = ({
   }
 };
 
-export const trackBookingClick = (entryPoint, extra = {}) => {
+export const trackBookingClick = (entryPoint = "direct", extra = {}) => {
+  const currentPath = typeof window !== "undefined" ? window.location.pathname || "/" : "/";
+  const params = {
+    source_page: currentPath,
+    entry_point: entryPoint,
+    cta_location: extra.cta_location || entryPoint,
+    cta_text: extra.cta_text || "Book Now",
+    room_type: extra.room_type || extra.room_name || undefined,
+    room_id: extra.room_id || undefined,
+    price: extra.price ? Number(extra.price) : undefined,
+    currency: "USD",
+    ...(isDebugMode() ? { debug_mode: true } : {}),
+    ...extra,
+  };
+
+  // Meta Pixel
   trackEvent("InitiateCheckout", {
     content_category: "hotel_booking",
-    entry_point: entryPoint,
-    cta_location: entryPoint,
-    cta_text: extra.cta_text || "Book Direct & Save 10%",
-    ...extra,
+    ...params,
   });
-  trackEvent("Lead", {
-    content_name: "Booking Inquiry",
-    content_category: "hotel_booking",
-    entry_point: entryPoint,
-    ...extra,
-  });
-  trackEvent("begin_booking", {
-    entry_point: entryPoint,
-    cta_location: entryPoint,
-    cta_text: extra.cta_text || "Book Direct & Save 10%",
-    ...extra,
-  });
+
+  // GA4 Key Event: booking_click
+  trackEvent("booking_click", params);
 };
 
 export const trackWhatsAppClick = (entryPoint = "direct", extra = {}) => {
@@ -293,9 +319,11 @@ export const trackWhatsAppClick = (entryPoint = "direct", extra = {}) => {
   const clickUrl = extra.click_url || extra.url || defaultClickUrl;
 
   const params = {
-    click_url: clickUrl,
-    page_path: currentPath,
+    source_page: currentPath,
     entry_point: entryPoint,
+    click_url: clickUrl,
+    cta_text: extra.cta_text || "WhatsApp",
+    ...(isDebugMode() ? { debug_mode: true } : {}),
     ...extra,
   };
 
@@ -305,20 +333,22 @@ export const trackWhatsAppClick = (entryPoint = "direct", extra = {}) => {
     ...params,
   });
 
-  // GA4 + GTM event
+  // GA4 Key Event: whatsapp_click
   trackEvent("whatsapp_click", params);
 };
 
-export const trackPhoneClick = (entryPoint = "direct", extra = {}) => {
+export const trackPhoneCallClick = (entryPoint = "direct", extra = {}) => {
   const currentPath = typeof window !== "undefined" ? window.location.pathname || "/" : "/";
-  const defaultPhone = "+9779818259472";
+  const defaultPhone = "+9779851068219";
   const rawNumber = extra.phone_number || extra.phone || extra.phoneNumber || defaultPhone;
   const phoneNumber = String(rawNumber).replace(/^tel:/i, "").trim();
 
   const params = {
-    phone_number: phoneNumber,
-    page_path: currentPath,
+    source_page: currentPath,
     entry_point: entryPoint,
+    phone_number: phoneNumber,
+    cta_text: extra.cta_text || phoneNumber,
+    ...(isDebugMode() ? { debug_mode: true } : {}),
     ...extra,
   };
 
@@ -328,22 +358,60 @@ export const trackPhoneClick = (entryPoint = "direct", extra = {}) => {
     ...params,
   });
 
-  // GA4 + GTM event (phone_call_click)
+  // GA4 Key Event: phone_call_click
   trackEvent("phone_call_click", params);
 };
 
-export const trackEmailClick = (entryPoint, extra = {}) => {
+export const trackPhoneClick = trackPhoneCallClick;
+
+export const trackEmailClick = (entryPoint = "direct", extra = {}) => {
+  const currentPath = typeof window !== "undefined" ? window.location.pathname || "/" : "/";
+  const defaultEmail = "info@hotelsherpasoul.com";
+  const rawEmail = extra.email || defaultEmail;
+  const email = String(rawEmail).replace(/^mailto:/i, "").trim();
+
+  const params = {
+    source_page: currentPath,
+    entry_point: entryPoint,
+    email,
+    cta_text: extra.cta_text || email,
+    ...(isDebugMode() ? { debug_mode: true } : {}),
+    ...extra,
+  };
+
+  // Meta Pixel
   trackEvent("Contact", {
     channel: "email",
-    entry_point: entryPoint,
-    cta_location: entryPoint,
-    ...extra,
+    ...params,
   });
-  trackEvent("email_click", {
-    entry_point: entryPoint,
-    cta_location: entryPoint,
+
+  // GA4 Key Event: email_click
+  trackEvent("email_click", params);
+};
+
+export const trackReviewSubmit = (extra = {}) => {
+  const currentPath = typeof window !== "undefined" ? window.location.pathname || "/" : "/reviews/new";
+  const params = {
+    source_page: currentPath,
+    review_id: extra.review_id || undefined,
+    rating: extra.rating || undefined,
+    room_type: extra.room_type || undefined,
+    stay_month: extra.stay_month || undefined,
+    tags: extra.tags || [],
+    has_text: Boolean(extra.has_text),
+    ai_polished: Boolean(extra.ai_polished),
+    ...(isDebugMode() ? { debug_mode: true } : {}),
     ...extra,
+  };
+
+  // Meta Pixel
+  trackEvent("CompleteRegistration", {
+    content_name: "Verified Guest Review",
+    ...params,
   });
+
+  // GA4 Key Event: review_submit
+  trackEvent("review_submit", params);
 };
 
 export const trackOtaClick = (otaName, entryPoint = "footer", extra = {}) => {

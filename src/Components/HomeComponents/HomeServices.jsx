@@ -18,7 +18,6 @@ import {
   Hourglass,
   Clock,
 } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function HomeServices() {
   const { t } = useTranslation();
@@ -37,13 +36,7 @@ export default function HomeServices() {
   ];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 100 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      viewport={{ once: true, amount: 0.2 }}
-      className="min-h-screen bg-[#FFFBF7] py-16 border-t border-slate-100"
-    >
+    <div className="min-h-screen bg-[#FFFBF7] py-16 border-t border-slate-100">
       <div className="container mx-auto px-4 md:px-8">
         <div className="text-center mb-16">
           <p className="text-xs tracking-[0.2em] text-[#FB6C01] uppercase mb-3 font-semibold">
@@ -56,13 +49,7 @@ export default function HomeServices() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           {/* Left Side with Image */}
-          <motion.div
-            initial={{ x: -100, opacity: 0 }}
-            whileInView={{ x: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="bg-red-100 rounded-2xl md:rounded-r-full h-[75vh] overflow-hidden flex items-center justify-center"
-          >
+          <div className="bg-red-100 rounded-2xl md:rounded-r-full h-[75vh] overflow-hidden flex items-center justify-center">
             <img
               src="/intro5.webp"
               alt={`${t("homeServices.sectionTag")} - Hotel Sherpa Soul Hospitality Services`}
@@ -72,16 +59,10 @@ export default function HomeServices() {
               height="1000"
               className="h-full w-full object-cover"
             />
-          </motion.div>
+          </div>
 
           {/* Right Side with Icons and Features */}
-          <motion.div
-            initial={{ x: 100, opacity: 0 }}
-            whileInView={{ x: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            viewport={{ once: true }}
-            className="mt-0 md:mt-16 px-4 md:pr-12"
-          >
+          <div className="mt-0 md:mt-16 px-4 md:pr-12">
             <div className="flex items-start flex-col mb-6">
               <div className="text-2xl font-bold mb-2 text-[#01366E]">
                 {t("homeServices.intro.title")}
@@ -90,13 +71,9 @@ export default function HomeServices() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               {services.map((service, index) => (
-                <motion.div
+                <div
                   key={index}
                   className="flex items-start gap-4"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * index, duration: 0.4 }}
-                  viewport={{ once: true }}
                 >
                   <div className="p-3 bg-white rounded-xl shadow-sm border border-slate-100 flex-shrink-0">{icons[index]}</div>
                   <div>
@@ -107,12 +84,12 @@ export default function HomeServices() {
                       {service.desc}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

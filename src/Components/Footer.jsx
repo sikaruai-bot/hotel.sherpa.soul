@@ -31,7 +31,7 @@ const FaYoutube = ({ className }) => (
 );
 // Lazy-load BookingModal so framer-motion stays out of the critical bundle
 const BookingModal = lazy(() => import("./HelperComponents/BookingModal"));
-import { trackMetaEvent, trackOtaClick } from "./Analytics/pixelEvents";
+import { trackMetaEvent, trackOtaClick, trackBookingClick, trackWhatsAppClick, trackPhoneCallClick, trackEmailClick } from "./Analytics/pixelEvents";
 import hotelLogo from "../assets/logo2.webp";
 import { useCMS } from "../Context/CMSContext";
 
@@ -41,9 +41,10 @@ export default function Footer() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
   const handleBookingClick = () => {
-    trackMetaEvent("InitiateCheckout", {
-      content_category: "hotel_booking",
-      entry_point: "footer_cta",
+    trackBookingClick("footer_cta", {
+      cta_location: "footer",
+      cta_text: "Book Your Stay",
+      source_page: typeof window !== "undefined" ? window.location.pathname : "/",
     });
     setIsBookingModalOpen(true);
   };
@@ -104,6 +105,7 @@ export default function Footer() {
     { to: "/rooms", key: "rooms", defaultLabel: "Rooms & Suites" },
     { to: "/about", key: "aboutUs", defaultLabel: "About Us" },
     { to: "/services", key: "services", defaultLabel: "Services & Amenities" },
+    { to: "/reviews", key: "reviews", defaultLabel: "Guest Reviews" },
     { to: "/gallery", key: "gallery", defaultLabel: "Photo Gallery" },
     { to: "/blog", key: "blog", defaultLabel: "Travel Blog" },
     { to: "/guest-guide", key: "guestGuide", defaultLabel: "Guest Guide" },
@@ -111,7 +113,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white font-sans relative overflow-hidden">
+    <footer style={{ backgroundColor: "#0f172a" }} className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white font-sans relative overflow-hidden">
       {isBookingModalOpen && (
         <Suspense fallback={null}>
           <BookingModal
@@ -186,7 +188,7 @@ export default function Footer() {
                   <p className="text-xl font-bold text-white mb-1">
                     {t("footer.brand.title", "Hotel Sherpa Soul")}
                   </p>
-                  <p className="text-[#FB6C01] text-xs font-semibold tracking-wide">
+                  <p className="text-amber-400 text-xs font-semibold tracking-wide">
                     {t("footer.brand.tagline", "No Restaurant. No Noise. Sleep Well.")}
                   </p>
                 </div>
@@ -219,6 +221,13 @@ export default function Footer() {
                           ? "noopener noreferrer"
                           : undefined
                       }
+                      onClick={() => {
+                        if (social.label === "WhatsApp" || social.href.includes("wa.me")) {
+                          trackWhatsAppClick("footer_social", { source_page: typeof window !== "undefined" ? window.location.pathname : "/" });
+                        } else if (social.href.startsWith("mailto:")) {
+                          trackEmailClick("footer_social", { email: "info@hotelsherpasoul.com", source_page: typeof window !== "undefined" ? window.location.pathname : "/" });
+                        }
+                      }}
                       className={`p-2.5 bg-slate-800/50 backdrop-blur-sm rounded-lg transition-all duration-300 transform hover:scale-110 hover:translate-y-[-1px] border border-slate-700/50 ${social.color} group`}
                       aria-label={social.label}
                     >
@@ -276,6 +285,13 @@ export default function Footer() {
                     {item.href ? (
                       <a
                         href={item.href}
+                        onClick={() => {
+                          if (item.href.startsWith("tel:")) {
+                            trackPhoneCallClick("footer_contact", { phone_number: "+9779851068219", source_page: typeof window !== "undefined" ? window.location.pathname : "/" });
+                          } else if (item.href.startsWith("mailto:")) {
+                            trackEmailClick("footer_contact", { email: "info@hotelsherpasoul.com", source_page: typeof window !== "undefined" ? window.location.pathname : "/" });
+                          }
+                        }}
                         className="hover:underline text-sm font-medium break-words"
                       >
                         {item.label}
@@ -382,13 +398,13 @@ export default function Footer() {
       </div>
 
       {/* Enhanced Bottom section */}
-      <div className="relative border-t border-slate-700/50 bg-slate-900/80 backdrop-blur-sm">
+      <div style={{ backgroundColor: "#0f172a" }} className="relative border-t border-slate-700/50 bg-slate-900/80 backdrop-blur-sm">
         <div className="px-4 sm:px-6 lg:px-20 py-6">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-xs sm:text-sm text-gray-400 flex items-center gap-2 text-center md:text-left">
               <span className="w-2 h-2 bg-[#FB6C01] rounded-full hidden sm:block"></span>
               {t("footer.copyright.prefix")} {new Date().getFullYear()}{" "}
-              <span className="text-[#FB6C01] font-semibold">
+              <span className="text-amber-400 font-semibold">
                 {t("footer.copyright.hotelName")}
               </span>
               . {t("footer.copyright.suffix")}
@@ -431,7 +447,7 @@ export default function Footer() {
               </button>
               <Link
                 to="/cms"
-                className="hover:text-amber-400 text-gray-500 hover:opacity-100 transition-colors duration-300 relative group flex items-center gap-1 text-[11px]"
+                className="hover:text-amber-400 text-slate-400 hover:opacity-100 transition-colors duration-300 relative group flex items-center gap-1 text-[11px]"
                 title="Website CMS & SEO Admin Portal"
               >
                 <Lock size={11} className="text-amber-400/70" />

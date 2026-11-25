@@ -1,0 +1,38 @@
+{
+  "specVersion": "0.91",
+  "entries": [
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:hotelsherpasoul.com:agent:booking-assistant",
+      "displayName": "Hotel Sherpa Soul Chatbot & Booking Assistant",
+      "type": "application/a2a-agent-card+json",
+      "description": "24/7 AI guest assistant for room availability, direct booking discounts, trekking assistance, and hotel inquiries at Hotel Sherpa Soul, Thamel, Kathmandu.",
+      "tags": [
+        "hotel",
+        "booking",
+        "nepal",
+        "thamel",
+        "kathmandu",
+        "travel"
+      ],
+      "capabilities": [
+        "room-booking",
+        "availability-check",
+        "faq-assistance"
+      ],
+      "representativeQueries": [
+        "Check room availability at Hotel Sherpa Soul",
+        "Book a deluxe room in Thamel Kathmandu",
+        "Trekking luggage storage in Thamel"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-11-09T00:00:00Z",
+      "url": "https://bot.hotelsherpasoul.com/api/chat/website",
+      "trustManifest": {
+        "identity": "https://hotelsherpasoul.com",
+        "identityType": "https"
+      }
+    }
+  ]
+}
+

@@ -58,11 +58,11 @@ export default function HomeTrekkers() {
                   <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200/60 flex items-center justify-center">
                     {pillar.icon}
                   </div>
-                  <span className="text-3xl font-black text-slate-200">
+                  <span className="text-3xl font-black text-slate-600" aria-hidden="true">
                     {pillar.step}
                   </span>
                 </div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#FB6C01] bg-orange-50 px-2.5 py-1 rounded-lg mb-2.5 inline-block">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#9a3412] bg-orange-50 px-2.5 py-1 rounded-lg mb-2.5 inline-block">
                   {pillar.tag}
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 mb-2">
@@ -74,7 +74,7 @@ export default function HomeTrekkers() {
               </div>
 
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-semibold text-emerald-700">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                 <span>{t("homeTrekkersSection.complimentary", "Complimentary for all staying guests")}</span>
               </div>
             </div>

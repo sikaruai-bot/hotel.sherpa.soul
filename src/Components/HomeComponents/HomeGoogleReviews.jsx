@@ -86,23 +86,6 @@ export default function HomeGoogleReviews() {
         const data = await res.json();
         if (isMounted && data) {
           setReviewsData(data);
-
-          // Dynamically sync schema-hotel aggregateRating to Google's live verified metrics
-          if (data.rating && data.userRatingCount) {
-            const schemaEl = document.getElementById("schema-hotel");
-            if (schemaEl) {
-              try {
-                const schemaObj = JSON.parse(schemaEl.textContent);
-                if (schemaObj.aggregateRating) {
-                  schemaObj.aggregateRating.ratingValue = String(data.rating);
-                  schemaObj.aggregateRating.reviewCount = String(data.userRatingCount);
-                  schemaEl.textContent = JSON.stringify(schemaObj, null, 2);
-                }
-              } catch (e) {
-                console.warn("Could not sync schema-hotel aggregateRating:", e);
-              }
-            }
-          }
         }
       } catch (err) {
         console.warn("Could not fetch live Google reviews, using verified fallback reviews:", err);
@@ -168,15 +151,15 @@ export default function HomeGoogleReviews() {
 
             <div>
               <div className="flex items-center gap-2 justify-center sm:justify-start">
-                <span className="text-3xl sm:text-4xl font-extrabold text-white">5.0</span>
+                <span className="text-2xl sm:text-3xl font-extrabold text-white">Rated by Guests</span>
                 <div className="flex items-center gap-1 text-amber-400">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
+                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
               </div>
               <p className="text-xs sm:text-sm text-slate-200 mt-1">
-                Verified Hotel Rating on <strong className="text-white font-semibold">Google Maps</strong> • Thamel, Kathmandu
+                Authentic Guest Reviews on <strong className="text-white font-semibold">Google Maps</strong> • Thamel, Kathmandu
               </p>
             </div>
           </div>
@@ -187,7 +170,8 @@ export default function HomeGoogleReviews() {
                 href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#FB6C01] to-amber-500 hover:from-amber-500 hover:to-[#FB6C01] text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+                className="px-5 py-3 rounded-2xl bg-[#c2410c] bg-gradient-to-r from-[#FB6C01] to-amber-500 hover:from-amber-500 hover:to-[#FB6C01] text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+                style={{ backgroundColor: '#c2410c' }}
               >
                 <MessageSquarePlus className="w-4 h-4" />
                 <span>Review us on Google ⭐</span>
@@ -337,15 +321,25 @@ export default function HomeGoogleReviews() {
             <span className="text-slate-400 hidden md:inline">• {reviewsData.userRatingCount || 2} Verified Reviews</span>
           </a>
 
-          <a
-            href={reviewsData.googleMapsUri || googleMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-amber-300 hover:text-white font-semibold text-xs sm:text-sm transition-all shadow-sm"
-          >
-            <span>Read all reviews on Google Maps</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/reviews"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm transition-all shadow-sm"
+            >
+              <span>View All Verified Reviews</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+
+            <a
+              href={reviewsData.googleMapsUri || googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-amber-300 hover:text-white font-semibold text-xs sm:text-sm transition-all shadow-sm"
+            >
+              <span>Google Maps</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
 
         {/* Authentic Hospitality & Direct Booking Banner */}

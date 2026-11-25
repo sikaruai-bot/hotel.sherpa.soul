@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
 export default function RoomsHero() {
@@ -39,7 +38,7 @@ export default function RoomsHero() {
           alt="Hotel Sherpa Soul comfortable and quiet rooms in Thamel Kathmandu"
           className="absolute top-0 left-0 w-full h-full object-cover scale-110"
           draggable={false}
-          fetchpriority="high"
+          fetchPriority="high"
           loading="eager"
           decoding="async"
           width="960"

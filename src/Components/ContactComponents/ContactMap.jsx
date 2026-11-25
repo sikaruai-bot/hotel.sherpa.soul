@@ -1,6 +1,7 @@
 import React from "react";
 import { MapPin, Phone, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { trackPhoneCallClick, trackEmailClick } from "../Analytics/pixelEvents";
 
 export default function HomeLocation() {
   const { t } = useTranslation();
@@ -50,13 +51,11 @@ export default function HomeLocation() {
             </li>
             <li className="flex items-center gap-3">
               <Phone className="text-[#FB6C01]" />
-              <span>+977 9851068219</span>
+              <a href="tel:+9779851068219" onClick={() => trackPhoneCallClick("contact_map", { phone_number: "+9779851068219" })} className="hover:underline hover:text-[#FB6C01] transition-colors">+977 9851068219</a>
             </li>
             <li className="flex items-center gap-3">
               <Mail className="text-[#FB6C01]" />
-              <span>
-                {t("contactMap.email", t("contactMap.en.email", "info@hotelsherpasoul.com"))}
-              </span>
+              <a href="mailto:info@hotelsherpasoul.com" onClick={() => trackEmailClick("contact_map", { email: "info@hotelsherpasoul.com" })} className="hover:underline hover:text-[#FB6C01] transition-colors">{t("contactMap.email", t("contactMap.en.email", "info@hotelsherpasoul.com"))}</a>
             </li>
           </ul>
         </div>

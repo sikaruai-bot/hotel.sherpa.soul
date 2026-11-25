@@ -1,7 +1,7 @@
 import { Heart, Mail, MapPin, Phone } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { trackMetaEvent } from "../Analytics/pixelEvents";
+import { trackMetaEvent, trackPhoneCallClick, trackWhatsAppClick, trackEmailClick } from "../Analytics/pixelEvents";
 
 // Simple toast notification component
 const Toast = ({ message, show, onClose }) => {
@@ -38,6 +38,8 @@ export default function GetInTouch() {
   };
 
   const handlePhoneClick = async () => {
+    trackPhoneCallClick("contact_card", { phone_number: "+977 9851068219", cta_text: "Call / WhatsApp" });
+    trackWhatsAppClick("contact_card", { click_url: "https://wa.me/9779818259472", cta_text: "Call / WhatsApp" });
     try {
       await navigator.clipboard.writeText("+977 9851068219");
       showToast(t("getInTouch.phoneCopied"));
@@ -54,6 +56,7 @@ export default function GetInTouch() {
   };
 
   const handleEmailClick = () => {
+    trackEmailClick("contact_card", { email: "info@hotelsherpasoul.com" });
     trackMetaEvent("Contact", { contact_method: "email" });
     window.open("mailto:info@hotelsherpasoul.com", "_blank");
   };
@@ -69,6 +72,7 @@ export default function GetInTouch() {
       detail: "+977 9851068219 / +977-1-4530311",
       description: t("getInTouch.whatsappDescription"),
       gradient: "from-emerald-400 to-teal-500",
+      href: "tel:+9779851068219",
       onClick: handlePhoneClick,
     },
     {
@@ -77,6 +81,7 @@ export default function GetInTouch() {
       detail: "info@hotelsherpasoul.com",
       description: t("getInTouch.emailResponseTime"),
       gradient: "from-violet-400 to-purple-500",
+      href: "mailto:info@hotelsherpasoul.com",
       onClick: handleEmailClick,
     },
     {
@@ -85,6 +90,7 @@ export default function GetInTouch() {
       detail: t("getInTouch.visitDetail", "26 Thamel Bhagawati Marg, Kathmandu 44600, Nepal"),
       description: t("getInTouch.visitDescription"),
       gradient: "from-orange-400 to-red-500",
+      href: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
       onClick: handleMapClick,
     },
   ];
@@ -113,10 +119,13 @@ export default function GetInTouch() {
 
           <div className="grid md:grid-cols-3 gap-6">
             {contactInfo.map((info, index) => (
-              <div
+              <a
                 key={index}
+                href={info.href}
                 onClick={info.onClick}
-                className="bg-white rounded-2xl p-6 shadow-lg cursor-pointer border border-gray-100"
+                target={info.href && info.href.startsWith("http") ? "_blank" : undefined}
+                rel={info.href && info.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                className="block bg-white rounded-2xl p-6 shadow-lg cursor-pointer border border-gray-100 hover:shadow-xl transition-shadow text-left"
               >
                 <div
                   className={`w-14 h-14 bg-gradient-to-r ${info.gradient} rounded-xl flex items-center justify-center mb-4 shadow-md`}
@@ -130,7 +139,7 @@ export default function GetInTouch() {
                   {info.detail}
                 </p>
                 <p className="text-sm text-slate-500">{info.description}</p>
-              </div>
+              </a>
             ))}
           </div>
         </div>

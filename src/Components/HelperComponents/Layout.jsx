@@ -1,18 +1,13 @@
-import { useLocation } from "react-router-dom";
+import React from "react";
 import Navbar from "../Navbar";
 import Footer from "../Footer";
 
 const Layout = ({ children }) => {
-  const location = useLocation();
-  const path = location.pathname;
-
-  const isRoomOrBookPage = path.startsWith("/room/") ||  path.startsWith("/book")
-
   return (
     <>
-      {!isRoomOrBookPage && <Navbar />}
-      {children}
-      {!isRoomOrBookPage && <Footer />}
+      <Navbar />
+      <main id="main-content">{children}</main>
+      <Footer />
     </>
   );
 };

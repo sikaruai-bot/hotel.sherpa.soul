@@ -9,7 +9,7 @@ export default function HomeBookingCTA() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
   return (
-    <section className="py-20 bg-gradient-to-br from-[#01366E] via-[#072444] to-slate-900 text-white relative overflow-hidden">
+    <section style={{ backgroundColor: "#072444" }} className="py-20 bg-gradient-to-br from-[#01366E] via-[#072444] to-slate-900 text-white relative overflow-hidden">
       {/* Background accents */}
       <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
@@ -35,7 +35,8 @@ export default function HomeBookingCTA() {
               trackBookingClick("final_home_cta");
               setIsBookingModalOpen(true);
             }}
-            className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-[#FB6C01] to-amber-500 hover:from-amber-600 hover:to-[#FB6C01] text-white font-bold text-base sm:text-lg shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-2 min-h-[48px]"
+            className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#c2410c] bg-gradient-to-r from-[#FB6C01] to-amber-500 hover:from-amber-600 hover:to-[#FB6C01] text-white font-bold text-base sm:text-lg shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-2 min-h-[48px]"
+            style={{ backgroundColor: "#c2410c" }}
           >
             <Calendar className="w-5 h-5" />
             <span>{t("homeBookingCTASection.bookBtn", "Book Direct & Save 10%")}</span>

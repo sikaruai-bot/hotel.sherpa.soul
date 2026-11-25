@@ -344,7 +344,8 @@
         "blog": "Travel Blog",
         "contact": "Contact & Location",
         "services": "Services & Amenities",
-        "guestGuide": "Guest Guide"
+        "guestGuide": "Guest Guide",
+        "reviews": "Guest Reviews"
       }
     },
     "contactUs": {

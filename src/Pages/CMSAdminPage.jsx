@@ -8,6 +8,7 @@ import CMSMediaTab from "../Components/CMS/CMSMediaTab";
 import CMSRoomsTab from "../Components/CMS/CMSRoomsTab";
 import CMSChannelsTab from "../Components/CMS/CMSChannelsTab";
 import CMSBackupTab from "../Components/CMS/CMSBackupTab";
+import CMSReviewsTab from "../Components/CMS/CMSReviewsTab";
 import {
   Search,
   FileText,
@@ -20,6 +21,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   Sparkles,
+  MessageSquare,
 } from "lucide-react";
 
 export default function CMSAdminPage() {
@@ -59,6 +61,7 @@ export default function CMSAdminPage() {
   }
 
   const navTabs = [
+    { id: "reviews", label: "Guest Reviews", icon: MessageSquare, badge: "Queue" },
     { id: "channels", label: "OTA & Channel Sync", icon: Globe, badge: "Sync" },
     { id: "seo", label: "Technical SEO & Analytics", icon: Search, badge: "Crucial" },
     { id: "content", label: "Copywriting & Texts", icon: FileText },
@@ -209,6 +212,8 @@ export default function CMSAdminPage() {
 
         {/* Tab Content Display */}
         <div className="animate-fadeIn">
+          {activeTab === "reviews" && <CMSReviewsTab />}
+
           {activeTab === "channels" && (
             <CMSChannelsTab
               channels={channels}

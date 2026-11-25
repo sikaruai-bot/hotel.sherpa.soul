@@ -1,13 +1,15 @@
-import https from 'https';
+import https from "https";
+import { sql } from "./_db.js";
+import submitHandler from "./reviews-submit.js";
 
-// In-memory cache for serverless environment (24 hours)
+// In-memory cache for serverless environment (1 hour for live page)
 let cache = {
   data: null,
   timestamp: 0,
 };
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-const PLACE_ID = process.env.GOOGLE_PLACE_ID || 'ChIJE3xLXdEZ6zkR1sgsehATM38';
+const PLACE_ID = process.env.GOOGLE_PLACE_ID || "ChIJE3xLXdEZ6zkR1sgsehATM38";
 
 // Verified fallback reviews to ensure seamless UI even if API is throttled or offline
 const FALLBACK_REVIEWS = [
@@ -19,7 +21,9 @@ const FALLBACK_REVIEWS = [
     relativeTime: "in the last week",
     text: "Wonderful stay at hotel Sherpa soul in thamel kathmandu.",
     verifiedGoogle: true,
-    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA"
+    isVerifiedStay: true,
+    tags: ["Friendly staff", "Great location"],
+    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
   },
   {
     id: "g-review-2",
@@ -29,7 +33,9 @@ const FALLBACK_REVIEWS = [
     relativeTime: "9 months ago",
     text: "Peaceful environment, very clean rooms, and kind Sherpa hosts right in Thamel. Loved having access to the shared kitchen after trekking.",
     verifiedGoogle: true,
-    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA"
+    isVerifiedStay: true,
+    tags: ["Clean & Spotless", "Quiet & Peaceful", "Shared Kitchen Access"],
+    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
   },
   {
     id: "g-review-3",
@@ -39,7 +45,9 @@ const FALLBACK_REVIEWS = [
     relativeTime: "1 month ago",
     text: "Clean, quiet hotel tucked in an alley off Bhagawati Marg. Free luggage storage while I was doing the Annapurna Circuit was a lifesaver.",
     verifiedGoogle: true,
-    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA"
+    isVerifiedStay: true,
+    tags: ["Luggage Storage", "Quiet & Peaceful", "Good Value"],
+    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
   },
   {
     id: "g-review-4",
@@ -49,8 +57,10 @@ const FALLBACK_REVIEWS = [
     relativeTime: "2 months ago",
     text: "Super friendly family running this place. Hot showers had great pressure 24/7 and the high-speed Wi-Fi worked seamlessly on our laptop.",
     verifiedGoogle: true,
-    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA"
-  }
+    isVerifiedStay: true,
+    tags: ["Hot Shower 24/7", "Fast Wi-Fi", "Friendly Staff"],
+    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
+  },
 ];
 
 async function fetchFromGooglePlaces(apiKey, placeId) {
@@ -60,15 +70,15 @@ async function fetchFromGooglePlaces(apiKey, placeId) {
       url,
       {
         headers: {
-          'X-Goog-Api-Key': apiKey,
-          'X-Goog-FieldMask': 'id,displayName,formattedAddress,rating,userRatingCount,googleMapsUri,reviews',
+          "X-Goog-Api-Key": apiKey,
+          "X-Goog-FieldMask": "id,displayName,formattedAddress,rating,userRatingCount,googleMapsUri,reviews",
         },
         timeout: 8000,
       },
       (res) => {
-        let raw = '';
-        res.on('data', (chunk) => (raw += chunk));
-        res.on('end', () => {
+        let raw = "";
+        res.on("data", (chunk) => (raw += chunk));
+        res.on("end", () => {
           if (res.statusCode < 200 || res.statusCode >= 300) {
             return reject(new Error(`Google Places API returned status ${res.statusCode}: ${raw.substring(0, 200)}`));
           }
@@ -82,85 +92,142 @@ async function fetchFromGooglePlaces(apiKey, placeId) {
       }
     );
 
-    req.on('timeout', () => {
+    req.on("timeout", () => {
       req.destroy();
-      reject(new Error('Google Places API request timed out'));
+      reject(new Error("Google Places API request timed out"));
     });
 
-    req.on('error', reject);
+    req.on("error", reject);
   });
 }
 
 export default async function handler(req, res) {
+  // Allow POST to submit review directly via /api/reviews
+  if (req.method === "POST") {
+    return submitHandler(req, res);
+  }
+
   // Only allow GET
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
-    return res.status(405).json({ error: 'Method Not Allowed' });
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "Method Not Allowed" });
   }
 
   // Set CORS and Cache-Control headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
 
   const now = Date.now();
-  if (cache.data && now - cache.timestamp < CACHE_TTL_MS) {
-    return res.status(200).json(cache.data);
-  }
-
-  const apiKey = process.env.GOOGLE_PLACES_API_KEY;
-
-  if (!apiKey) {
-    console.warn('[api/reviews] GOOGLE_PLACES_API_KEY is not set. Serving fallback reviews.');
-    const fallbackResponse = {
-      source: 'fallback',
-      name: 'Hotel Sherpa Soul',
-      rating: 5.0,
-      userRatingCount: 2,
-      googleMapsUri: 'https://maps.app.goo.gl/nDB9DnLtb6taeaLRA',
-      reviews: FALLBACK_REVIEWS,
-    };
-    return res.status(200).json(fallbackResponse);
-  }
 
   try {
-    const data = await fetchFromGooglePlaces(apiKey, PLACE_ID);
+    // 1. Fetch approved direct reviews from Neon PostgreSQL
+    let directReviews = [];
+    try {
+      const dbRows = await sql`
+        SELECT 
+          id,
+          display_name as "authorName",
+          country,
+          room_type as "roomType",
+          stay_month as "stayMonth",
+          rating,
+          tags,
+          final_text as text,
+          original_text as "originalText",
+          original_language as "originalLanguage",
+          english_translation as "englishTranslation",
+          ai_polished as "aiPolished",
+          is_verified_stay as "isVerifiedStay",
+          created_at as "createdAt"
+        FROM reviews
+        WHERE status = 'approved'
+        ORDER BY created_at DESC
+        LIMIT 100
+      `;
 
-    const liveReviews = Array.isArray(data.reviews)
-      ? data.reviews.map((r, i) => ({
-          id: r.name || `google-review-${i}`,
-          authorName: r.authorAttribution?.displayName || 'Verified Traveler',
-          authorPhoto: r.authorAttribution?.photoUri || null,
-          authorUri: r.authorAttribution?.uri || null,
-          rating: r.rating || 5,
-          relativeTime: r.relativePublishTimeDescription || 'Recently',
-          publishTime: r.publishTime || null,
-          text: r.text?.text || r.originalText?.text || 'Great stay at Hotel Sherpa Soul.',
-          verifiedGoogle: true,
-          googleMapsUri: r.googleMapsUri || data.googleMapsUri || 'https://maps.app.goo.gl/nDB9DnLtb6taeaLRA',
-        }))
-      : [];
+      directReviews = dbRows.map((r) => ({
+        id: r.id,
+        authorName: r.authorName,
+        country: r.country,
+        roomType: r.roomType,
+        stayMonth: r.stayMonth,
+        rating: r.rating,
+        tags: Array.isArray(r.tags) ? r.tags : [],
+        text: r.text,
+        originalText: r.originalText,
+        originalLanguage: r.originalLanguage,
+        englishTranslation: r.englishTranslation,
+        aiPolished: r.aiPolished,
+        isVerifiedStay: true,
+        source: "direct_verified",
+        createdAt: r.createdAt,
+      }));
+    } catch (dbErr) {
+      console.warn("[api/reviews] Database fetch error for direct reviews:", dbErr.message);
+    }
 
-    // Combine live reviews with verified guest reviews to provide a robust carousel
-    const combinedReviews = [...liveReviews];
-    for (const fb of FALLBACK_REVIEWS) {
-      if (!combinedReviews.some((cr) => cr.authorName === fb.authorName)) {
-        combinedReviews.push(fb);
+    // 2. Fetch Google Places reviews
+    let googleReviews = [];
+    let googleRating = 5.0;
+    let googleCount = 4;
+    const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+
+    if (apiKey) {
+      try {
+        const data = await fetchFromGooglePlaces(apiKey, PLACE_ID);
+        googleRating = data.rating || 5.0;
+        googleCount = data.userRatingCount || 4;
+        if (Array.isArray(data.reviews)) {
+          googleReviews = data.reviews.map((r, i) => ({
+            id: r.name || `google-review-${i}`,
+            authorName: r.authorAttribution?.displayName || "Verified Traveler",
+            authorPhoto: r.authorAttribution?.photoUri || null,
+            authorUri: r.authorAttribution?.uri || null,
+            rating: r.rating || 5,
+            relativeTime: r.relativePublishTimeDescription || "Recently",
+            publishTime: r.publishTime || null,
+            text: r.text?.text || r.originalText?.text || "Great stay at Hotel Sherpa Soul.",
+            verifiedGoogle: true,
+            isVerifiedStay: true,
+            source: "google",
+            tags: ["Verified Guest"],
+            googleMapsUri: r.googleMapsUri || data.googleMapsUri || "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
+          }));
+        }
+      } catch (gErr) {
+        console.warn("[api/reviews] Google Places API warning:", gErr.message);
       }
     }
 
+    if (googleReviews.length === 0) {
+      googleReviews = FALLBACK_REVIEWS;
+    }
+
+    // Combine verified direct reviews first, then Google reviews
+    const combined = [...directReviews, ...googleReviews];
+
+    // Calculate aggregated metrics
+    const totalCount = combined.length;
+    const sumRatings = combined.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+    const averageRating = totalCount > 0 ? (sumRatings / totalCount).toFixed(1) : "5.0";
+
     const payload = {
-      source: 'live',
-      name: data.displayName?.text || 'Hotel Sherpa Soul',
-      formattedAddress: data.formattedAddress || 'Thamel Bhagwati Marg, Kathmandu, Nepal',
-      rating: data.rating || 5.0,
-      userRatingCount: data.userRatingCount || liveReviews.length || 2,
-      googleMapsUri: data.googleMapsUri || 'https://maps.app.goo.gl/nDB9DnLtb6taeaLRA',
-      reviews: combinedReviews,
+      source: "verified_direct_and_google",
+      name: "Hotel Sherpa Soul",
+      formattedAddress: "Thamel Bhagwati Marg, Kathmandu, Nepal",
+      averageRating: parseFloat(averageRating),
+      rating: parseFloat(averageRating),
+      userRatingCount: Math.max(googleCount + directReviews.length, totalCount),
+      directReviewsCount: directReviews.length,
+      googleReviewsCount: googleReviews.length,
+      googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
+      reviews: combined,
+      directReviews,
+      googleReviews,
       updatedAt: new Date().toISOString(),
     };
 
-    // Cache successfully fetched data
     cache = {
       data: payload,
       timestamp: now,
@@ -168,17 +235,18 @@ export default async function handler(req, res) {
 
     return res.status(200).json(payload);
   } catch (error) {
-    console.error('[api/reviews] Failed to fetch live Google Places reviews:', error.message);
-
+    console.error("[api/reviews] Unexpected error:", error.message);
     const fallbackPayload = {
-      source: 'fallback_error',
-      name: 'Hotel Sherpa Soul',
-      rating: 5.0,
-      userRatingCount: 2,
-      googleMapsUri: 'https://maps.app.goo.gl/nDB9DnLtb6taeaLRA',
+      source: "fallback_safe",
+      name: "Hotel Sherpa Soul",
+      averageRating: null,
+      rating: null,
+      userRatingCount: FALLBACK_REVIEWS.length,
+      googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
       reviews: FALLBACK_REVIEWS,
+      directReviews: [],
+      googleReviews: FALLBACK_REVIEWS,
     };
-
     return res.status(200).json(fallbackPayload);
   }
 }

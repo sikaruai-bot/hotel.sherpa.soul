@@ -1179,13 +1179,13 @@ export default function BookingForm() {
                   <div className="flex justify-between items-start">
                     <div>
                       <span className="text-gray-600 block">{t("book.rate")}:</span>
-                      <span className="text-[10px] font-bold text-emerald-600">
+                      <span className="text-[10px] font-bold text-emerald-700">
                         10% Direct OFF
                       </span>
                     </div>
                     <div className="text-right">
                       <div className="flex items-center gap-1.5 justify-end">
-                        <span className="text-xs text-gray-400 line-through">${room.originalPrice || 20}</span>
+                        <span className="text-xs text-slate-500 line-through">${room.originalPrice || 20}</span>
                         <span className="font-semibold text-gray-900 block">
                           ${room.price} USD / night
                         </span>

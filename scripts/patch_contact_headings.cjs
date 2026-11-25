@@ -18,3 +18,4 @@ nl.contactMap.title = "Hotel Sherpa Soul – Thamel, Kathmandu (Locatie en Route
 nl.contact.form.title = "Bericht Versturen";
 fs.writeFileSync(nlPath, JSON.stringify(nl, null, 2), 'utf8');
 console.log('✓ Updated nl.json');
+

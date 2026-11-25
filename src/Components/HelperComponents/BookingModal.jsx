@@ -2,12 +2,12 @@ import React, { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Users, Bed, Wifi, Car, Coffee, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import api from "../Utils/api";
 import { rooms as defaultFallbackRooms } from "./RoomsData";
 import { useTranslation } from "react-i18next";
 import { useCMS } from "../../Context/CMSContext";
 import { useExchangeRate } from "../../Hooks/useExchangeRate";
+import { trackBookingClick } from "../Analytics/pixelEvents";
 
 const BookingModal = ({ isOpen, onClose, selectedLanguage = "EN" }) => {
   const { t } = useTranslation();
@@ -102,6 +102,14 @@ const BookingModal = ({ isOpen, onClose, selectedLanguage = "EN" }) => {
   };
 
   const handleRoomSelect = (room) => {
+    trackBookingClick("booking_modal_select", {
+      room_name: room.name,
+      room_type: room.name,
+      room_id: room.slug || room.id,
+      price: room.price,
+      source_page: typeof window !== "undefined" ? window.location.pathname : "/",
+      cta_text: "Select Room Modal",
+    });
     // Close modal and navigate to booking page using normalized category slug
     onClose();
     navigate(`/book/${room.slug || room.id}`, {

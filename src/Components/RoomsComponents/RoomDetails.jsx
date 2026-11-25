@@ -16,10 +16,9 @@ import {
   CreditCard,
   Wind,
 } from "lucide-react";
-import axios from "axios";
 import { useTranslation } from "react-i18next";
 import api from "../Utils/api";
-import { trackMetaEvent } from "../Analytics/pixelEvents";
+import { trackMetaEvent, trackBookingClick } from "../Analytics/pixelEvents";
 import { useCMS } from "../../Context/CMSContext";
 import { useExchangeRate } from "../../Hooks/useExchangeRate";
 
@@ -264,6 +263,14 @@ export default function RoomDetail() {
   };
 
   const handleBookRoom = () => {
+    trackBookingClick("room_details_page", {
+      room_name: roomName || room?.name,
+      room_type: roomName || room?.name,
+      room_id: room?.slug || room?.id || id,
+      price: room?.price,
+      source_page: `/room/${id}`,
+      cta_text: t("roomdetails.buttons.book", "Book This Room"),
+    });
     navigate(`/book/${room?.slug || room?.id || id}`);
   };
 

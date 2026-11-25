@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Play, X } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function HomeIntro() {
   const { t, i18n } = useTranslation();
@@ -77,49 +76,27 @@ export default function HomeIntro() {
             }}
           />
 
-          {/* Animated Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            viewport={{ once: true, amount: 0.3 }}
-            className="relative z-10 space-y-8 max-w-4xl"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true }}
-              className="space-y-4"
-            >
+          {/* Content */}
+          <div className="relative z-10 space-y-8 max-w-4xl">
+            <div className="space-y-4">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/30 text-orange-200 text-xs sm:text-sm font-semibold tracking-wider uppercase border border-orange-400/40 backdrop-blur-md">
                 <span>❖</span> {t("mainBrand.brandStatement", "No Restaurant. No Noise. Sleep Well.")}
               </div>
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-white leading-tight">
                 {t("mainBrand.heading", "Thamel Outside. Peace Inside.")}
               </h2>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="space-y-4 max-w-3xl"
-            >
+            <div className="space-y-4 max-w-3xl">
               <p className="text-white/95 text-lg sm:text-xl leading-relaxed font-light">
                 {t("mainBrand.copy", "Thamel is full of life, energy and adventure. Hotel Sherpa Soul gives you a quieter place to come back to. Located in Thamel, Kathmandu, our hotel is designed for travelers who value a comfortable room, a convenient location and a peaceful night's sleep.")}
               </p>
               <p className="text-amber-300/90 text-sm sm:text-base font-medium italic border-l-2 border-amber-400/60 pl-3">
                 "{t("mainBrand.supportingCopy", "Sometimes, the best hotel experience is simply a clean, comfortable room, a great location and a good night's sleep.")}"
               </p>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              viewport={{ once: true }}
+            <div
               className={`flex flex-wrap items-center gap-4 pt-4 ${
                 isRTL ? "flex-row-reverse" : ""
               }`}
@@ -137,8 +114,8 @@ export default function HomeIntro() {
               >
                 Our Story
               </a>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </section>
 

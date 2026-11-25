@@ -291,7 +291,7 @@ export default async function handler(req, res) {
             <div style="background: #f1f5f9; padding: 16px; text-align: center; color: #64748b; font-size: 12px; border-top: 1px solid #e2e8f0;">
               <p style="margin: 0;">${hotelAddress}</p>
               <p style="margin: 4px 0 0 0;">Email: <a href="mailto:${hotelEmail}" style="color: #d97706;">${hotelEmail}</a> | Phone: ${hotelPhone}</p>
-              <p style="margin: 4px 0 0 0;"><a href="https://hotelsherpasoul.com" style="color: #d97706; text-decoration: none;">www.hotelsherpasoul.com</a></p>
+              <p style="margin: 4px 0 0 0;"><a href="https://hotelsherpasoul.com" style="color: #d97706; text-decoration: none;">hotelsherpasoul.com</a></p>
             </div>
           </div>
         `,

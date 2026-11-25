@@ -151,17 +151,6 @@ export default function GalleryPage() {
 
   return (
     <>
-      <style jsx>{`
-        @keyframes shimmerSlide {
-          0% {
-            transform: translate3d(-100%, 0, 0);
-          }
-          100% {
-            transform: translate3d(100%, 0, 0);
-          }
-        }
-      `}</style>
-
       {/* Hero Section */}
       <section className="relative w-full h-[70vh] lg:h-[80vh] overflow-hidden">
         <div className="absolute inset-0">

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { trackMetaEvent } from "./Analytics/pixelEvents";
+import { trackMetaEvent, trackBookingClick } from "./Analytics/pixelEvents";
 import LanguageSwitcher from "./HelperComponents/LanguageSwticher";
 import hotelLogo from "../assets/logo2.webp";
 
@@ -46,9 +46,10 @@ export default function Navbar() {
   }, [isMobileMenuOpen]);
 
   const handleBookingClick = () => {
-    trackMetaEvent("InitiateCheckout", {
-      content_category: "hotel_booking",
-      entry_point: "navigation",
+    trackBookingClick("navigation_bar", {
+      cta_location: "navbar",
+      cta_text: "Book Your Stay",
+      source_page: currentPath,
     });
     setIsBookingModalOpen(true);
     setIsMobileMenuOpen(false);
@@ -99,11 +100,11 @@ export default function Navbar() {
                 {t("nav.ribbonBadge", "10% OFF")}
               </span>
               <span className="font-medium text-slate-100 text-xs sm:text-sm">
-                {t("nav.ribbonSpecial", "Direct Booking Special: Get")}{" "}
-                <strong className="text-amber-300 font-bold">{t("nav.ribbonDiscount", "10% Discount")}</strong>{" "}
-                {t("nav.ribbonOnAll", "on all rooms!")}
+                {`${t("nav.ribbonSpecial", "Direct Booking Special: Get")} `}
+                <strong className="text-amber-300 font-bold">{t("nav.ribbonDiscount", "10% Discount")}</strong>
+                {` ${t("nav.ribbonOnAll", "on all rooms!")}`}
               </span>
-              <span className="hidden md:inline text-white/40">{t("nav.ribbonBestRate", "• Book Direct & Save 10%")}</span>
+              <span className="hidden md:inline text-white/40">{t("nav.ribbonBestRate", "• Best Rate Guaranteed")}</span>
             </div>
             <button
               onClick={handleBookingClick}
@@ -146,7 +147,7 @@ export default function Navbar() {
               {/* Book Now Button */}
               <button
                 onClick={handleBookingClick}
-                className="hidden sm:flex items-center justify-center bg-[#FB6C01] hover:bg-[#E05A00] text-white px-5 lg:px-6 py-2.5 rounded-full font-semibold shadow-md hover:shadow-lg transition-all duration-200 text-sm lg:text-base hover:scale-[1.04] active:scale-[0.96]"
+                className="hidden sm:flex items-center justify-center bg-[#c2410c] hover:bg-[#9a3412] text-white px-5 lg:px-6 py-2.5 rounded-full font-semibold shadow-md hover:shadow-lg transition-all duration-200 text-sm lg:text-base hover:scale-[1.04] active:scale-[0.96]"
               >
                 {t("nav.quick", "Book Your Stay")}
               </button>
@@ -205,7 +206,8 @@ export default function Navbar() {
             </p>
             <button
               onClick={handleBookingClick}
-              className="w-full py-3 px-4 min-h-[44px] bg-gradient-to-r from-[#FB6C01] to-amber-500 hover:from-[#E05A00] hover:to-amber-600 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-98"
+              className="w-full py-3 px-4 min-h-[44px] bg-[#c2410c] bg-gradient-to-r from-[#FB6C01] to-amber-500 hover:from-[#E05A00] hover:to-amber-600 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-98"
+              style={{ backgroundColor: "#c2410c" }}
             >
               <span>{t("nav.mobileBookBtn", "Book with 10% Discount")}</span>
               <span>&rarr;</span>
@@ -234,13 +236,6 @@ export default function Navbar() {
           />
         </Suspense>
       )}
-
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-      `}</style>
     </>
   );
 }

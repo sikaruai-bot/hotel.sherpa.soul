@@ -363,7 +363,8 @@
         "blog": "Reisblog",
         "contact": "Contact & Locatie",
         "services": "Diensten & Voorzieningen",
-        "guestGuide": "Gastengids"
+        "guestGuide": "Gastengids",
+        "reviews": "Gastenbeoordelingen"
       },
       "services": "Diensten",
       "guestGuide": "Gastengids"
@@ -455,7 +456,7 @@
   },
   "stats": {
     "tripadvisor": "Top Beoordeling",
-    "google": "Google 4.8★",
+    "google": "Google Review",
     "guest": "Tevreden Gasten",
     "exp": "Jaar Ervaring"
   },

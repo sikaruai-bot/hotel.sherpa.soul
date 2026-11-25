@@ -363,7 +363,8 @@
         "blog": "Blog de Viagens",
         "contact": "Contacto & Localização",
         "services": "Serviços & Comodidades",
-        "guestGuide": "Guia do Hóspede"
+        "guestGuide": "Guia do Hóspede",
+        "reviews": "Avaliações de hóspedes"
       },
       "services": "Serviços",
       "guestGuide": "Guia do Hóspede"
@@ -455,7 +456,7 @@
   },
   "stats": {
     "tripadvisor": "Excelente",
-    "google": "Google 4.8★",
+    "google": "Avaliações no Google",
     "guest": "Hóspedes Satisfeitos",
     "exp": "Anos de Experiência"
   },

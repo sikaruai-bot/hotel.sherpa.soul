@@ -74,7 +74,7 @@ export default function HomeFAQ() {
       a: (
         <span>
           Please consult our dedicated{" "}
-          <a href="/guest-guide" className="text-[#FB6C01] font-semibold hover:underline">
+          <a href="/guest-guide" className="text-[#c2410c] font-semibold hover:underline">
             Guest Guide &amp; House Rules
           </a>{" "}
           for quiet hours, Wi-Fi details, and kitchen guidelines. Your bookings and inquiries are protected under our{" "}
@@ -168,7 +168,7 @@ export default function HomeFAQ() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick("faq_footer")}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-md transition-all min-h-[44px]"
+              className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-md transition-all min-h-[44px]"
             >
               <FaWhatsapp className="w-4 h-4" />
               <span>{t("homeFAQSection.whatsappBtn", "WhatsApp Us")}</span>

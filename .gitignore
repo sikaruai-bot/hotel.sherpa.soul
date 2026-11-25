@@ -43,3 +43,13 @@ scratch/
 *_backup.webp
 migration-report.json
 *.backup-*.json
+live-*.json
+local-*.json
+lighthouse-report.json
+post-deploy-summary.json
+debug_*.txt
+scripts/audit_results_*.json
+.lighthouseci/
+
+.github/
+

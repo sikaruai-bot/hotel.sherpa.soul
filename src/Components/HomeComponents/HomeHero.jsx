@@ -1,21 +1,46 @@
 import React, { useEffect, useState, useMemo, useCallback, lazy, Suspense } from "react";
-import {
-  ArrowRight,
-  X,
-  Facebook,
-  Calendar,
-  MapPin,
-  Bed,
-} from "lucide-react";
 
 import { useTranslation } from "react-i18next";
 const BookingModal = lazy(() => import("../HelperComponents/BookingModal"));
-import { trackMetaEvent } from "../Analytics/pixelEvents";
+import { trackMetaEvent, trackBookingClick, trackWhatsAppClick } from "../Analytics/pixelEvents";
 
-// Lightweight inline SVGs replace react-icons/fa to keep hero bundle minimal
+// Lightweight inline SVGs replace lucide-react & react-icons to keep critical hero bundle minimal
+const IconArrowRight = ({ className = "w-4 h-4" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14m-7-7 7 7-7 7" />
+  </svg>
+);
+const IconCalendar = ({ className = "w-4 h-4" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 2v4m8-4v4" />
+    <rect width="18" height="18" x="3" y="4" rx="2" />
+    <path d="M3 10h18" />
+  </svg>
+);
+const IconMapPin = ({ className = "w-4 h-4" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+const IconBed = ({ className = "w-4 h-4" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9" />
+  </svg>
+);
+const IconX = ({ className = "w-6 h-6" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M18 6 6 18M6 6l12 12" />
+  </svg>
+);
+const IconFacebook = ({ className = "w-5 h-5" }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+  </svg>
+);
 const FaTiktok = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.31 6.31 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.88a8.21 8.21 0 004.79 1.54V7.01a4.85 4.85 0 01-1.02-.32z" />
+    <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.31 6.31 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.33-6.34V8.88a8.21 8.21 0 004.79 1.54V7.01a4.85 4.85 0 01-1.02-.32z" />
   </svg>
 );
 const FaWhatsapp = ({ className }) => (
@@ -34,6 +59,7 @@ import { rooms as defaultRooms } from "../HelperComponents/RoomsData";
 
 // ─── CRITICAL: These paths MUST match the <link rel="preload"> in index.html ───
 // If you rename these files, update imagesrcset in index.html too.
+const HERO_480_SRC = "/hero/hero_deluxe_room-480w.webp";
 const HERO_MOBILE_SRC = "/hero/hero_deluxe_room-mobile.webp";
 const HERO_DESKTOP_SRC = "/hero/hero_deluxe_room.webp";
 
@@ -55,14 +81,24 @@ export default function HomeIntro() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [slidesReady, setSlidesReady] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const timer = setTimeout(() => {
+      setSlidesReady(true);
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Slide 0 = guaranteed local WebP (rendered immediately, matches preload in index.html).
-  // CMS-sourced slides are added later and never block first paint.
+  // CMS-sourced slides are added later after mount and never block first paint or trigger hydration mismatch.
   const heroSlides = useMemo(() => {
     const subtitle = heroData.subtitle || t("home.hero.subtitle", "");
     const slides = [{ ...INITIAL_SLIDE, subtitle: subtitle || INITIAL_SLIDE.subtitle }];
 
-    if (cmsRooms || sitePhotos || media?.gallery) {
+    if (slidesReady && (cmsRooms || sitePhotos || media?.gallery)) {
       const budgetRoom =
         cmsRooms?.find((r) =>
           r.id === "budget-family-room" ||
@@ -86,9 +122,9 @@ export default function HomeIntro() {
         return fallback;
       };
 
-      // If CMS has a custom hero photo, swap slide 0 after mount (no flash — slide 0 already visible)
+      // If CMS has a custom hero photo (e.g. from blob storage), swap slide 0 after mount
       const cmsHeroImg = sitePhotos?.homeHero;
-      if (cmsHeroImg && cmsHeroImg !== HERO_DESKTOP_SRC) {
+      if (cmsHeroImg && cmsHeroImg.startsWith("https://") && cmsHeroImg !== HERO_DESKTOP_SRC) {
         slides[0] = { ...slides[0], image: cmsHeroImg, isLocal: false };
       }
 
@@ -113,7 +149,7 @@ export default function HomeIntro() {
 
   const socialLinks = useMemo(() => [
     {
-      icon: Facebook,
+      icon: IconFacebook,
       href: "https://www.facebook.com/share/1JYojEJGiL/",
       label: "Facebook",
       colorClass: "text-[#1877F2]",
@@ -169,11 +205,10 @@ export default function HomeIntro() {
           {heroSlides.map((slide, index) => (
             <div
               key={index}
-              className={`absolute inset-0 transition-opacity duration-[2000ms] ease-in-out will-change-[opacity] ${
-                index === currentSlide
-                  ? "opacity-100 z-10"
-                  : "opacity-0 z-0 pointer-events-none"
-              }`}
+              className={`absolute inset-0 transition-opacity duration-[2000ms] ease-in-out will-change-[opacity] ${index === currentSlide
+                ? "opacity-100 z-10"
+                : "opacity-0 z-0 pointer-events-none"
+                }`}
             >
               {/*
                * Slide 0: always <picture> with srcset — the browser reuses the
@@ -182,6 +217,11 @@ export default function HomeIntro() {
                */}
               {index === 0 ? (
                 <picture className="w-full h-full block">
+                  <source
+                    media="(max-width: 480px)"
+                    srcSet={HERO_480_SRC}
+                    type="image/webp"
+                  />
                   <source
                     media="(max-width: 768px)"
                     srcSet={HERO_MOBILE_SRC}
@@ -203,7 +243,7 @@ export default function HomeIntro() {
                     height="682"
                   />
                 </picture>
-              ) : (
+              ) : slidesReady ? (
                 <img
                   src={slide.image}
                   alt={slide.subtitle || "Hotel Sherpa Soul"}
@@ -216,7 +256,7 @@ export default function HomeIntro() {
                     e.currentTarget.src = HERO_DESKTOP_SRC;
                   }}
                 />
-              )}
+              ) : null}
               {/* Gradient overlays — no change to visual appearance */}
               <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent pointer-events-none" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />
@@ -249,6 +289,11 @@ export default function HomeIntro() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    if (social.label === "WhatsApp") {
+                      trackWhatsAppClick("hero_social_sidebar", { source_page: "/" });
+                    }
+                  }}
                   className="group w-10 h-10 bg-white backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center hover:bg-white/30 hover:border-white/50 transition-all duration-300 hover:scale-110 shadow-lg"
                   aria-label={social.label}
                 >
@@ -265,9 +310,8 @@ export default function HomeIntro() {
 
         {/* Content Panel */}
         <div
-          className={`relative z-10 w-full min-h-screen flex items-center px-6 sm:px-12 lg:px-20 pt-28 pb-12 max-w-7xl text-white ${
-            isArabic ? "text-right" : "text-left"
-          }`}
+          className={`relative z-10 w-full min-h-screen flex items-center px-6 sm:px-12 lg:px-20 pt-28 pb-12 max-w-7xl text-white ${isArabic ? "text-right" : "text-left"
+            }`}
         >
           <div className="space-y-5 sm:space-y-6 max-w-2xl">
             <div className="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-300 font-semibold drop-shadow">
@@ -275,13 +319,13 @@ export default function HomeIntro() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold leading-tight text-white drop-shadow-md">
-              {t("homeHero.title", "Quiet Boutique & Budget Hotel in Thamel, Kathmandu")}
+              {t("homeHero.title", "Comfortable, Quiet Hotel in the Heart of Thamel, Kathmandu")}
             </h1>
 
             <p className="text-white/90 text-base sm:text-lg leading-relaxed font-light drop-shadow">
               {t(
                 "homeHero.description",
-                "Your peaceful hotel near Thamel Kathmandu on Bhagawati Marg 26 — spotless quiet rooms, 24/7 hot showers, free trekking luggage storage, shared kitchen, and warm Himalayan hospitality."
+                "A boutique hotel on Thamel Bhagawati Marg 26 — clean rooms, peaceful nights, 24/7 hot showers, free luggage storage, and warm Himalayan hospitality."
               )}
             </p>
 
@@ -289,23 +333,29 @@ export default function HomeIntro() {
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
               <a
                 href="/rooms"
+                onClick={() =>
+                  trackBookingClick("home_hero_check_availability", {
+                    cta_text: "Check Availability",
+                    source_page: "/",
+                  })
+                }
                 className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#01366E] border-2 border-white/80 hover:border-white font-bold text-sm sm:text-base backdrop-blur-md transition-all duration-300 transform hover:scale-105 shadow-lg min-h-[44px]"
               >
                 <span>{t("homeHero.checkAvailability", "Check Availability")}</span>
-                <ArrowRight className="w-4 h-4" />
+                <IconArrowRight className="w-4 h-4" />
               </a>
 
               <button
                 onClick={() => {
-                  trackMetaEvent("InitiateCheckout", {
-                    content_category: "hotel_booking",
-                    entry_point: "home_hero_book_direct",
+                  trackBookingClick("home_hero_book_direct", {
+                    cta_text: "Book Direct & Save 10%",
+                    source_page: "/",
                   });
                   setIsBookingModalOpen(true);
                 }}
-                className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-gradient-to-r from-[#FB6C01] to-amber-500 hover:from-amber-600 hover:to-[#FB6C01] text-white font-bold text-sm sm:text-base shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-[#c2410c] bg-gradient-to-r from-[#FB6C01] to-amber-500 hover:from-amber-600 hover:to-[#FB6C01] text-white font-bold text-sm sm:text-base shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 min-h-[44px]"
               >
-                <Calendar className="w-4 h-4" />
+                <IconCalendar className="w-4 h-4" />
                 <span>{t("homeHero.bookDirect", "Book Direct & Save 10%")}</span>
               </button>
             </div>
@@ -313,12 +363,12 @@ export default function HomeIntro() {
             {/* Trust signals */}
             <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-xs sm:text-sm text-slate-200 font-medium">
               <span className="flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-[#FB6C01]" />
+                <IconMapPin className="w-4 h-4 text-[#FB6C01]" />
                 <span>{t("homeHero.trust1", "Central Thamel Location")}</span>
               </span>
               <span className="text-white/40">•</span>
               <span className="flex items-center gap-1.5">
-                <Bed className="w-4 h-4 text-[#FB6C01]" />
+                <IconBed className="w-4 h-4 text-[#FB6C01]" />
                 <span>{t("homeHero.trust2", "Comfortable Rooms")}</span>
               </span>
               <span className="text-white/40">•</span>
@@ -358,7 +408,7 @@ export default function HomeIntro() {
               onClick={closeModal}
               className="absolute top-12 right-4 z-50 bg-white hover:bg-white/90 text-red-500 p-2 rounded-full transition-all duration-300"
             >
-              <X className="w-6 h-6" />
+              <IconX className="w-6 h-6" />
             </button>
 
             <div className="relative aspect-video">
@@ -391,25 +441,6 @@ export default function HomeIntro() {
           />
         </Suspense>
       )}
-
-      <style jsx>{`
-        @keyframes spin-slow {
-          from { transform: rotate(0deg); }
-          to   { transform: rotate(360deg); }
-        }
-        .animate-spin-slow {
-          animation: spin-slow 12s linear infinite;
-          will-change: transform;
-        }
-        @keyframes float {
-          0%, 100% { transform: translate3d(0, 0px, 0); }
-          50%       { transform: translate3d(0, -10px, 0); }
-        }
-        .animate-float {
-          animation: float 3s ease-in-out infinite;
-          will-change: transform;
-        }
-      `}</style>
     </div>
   );
 }

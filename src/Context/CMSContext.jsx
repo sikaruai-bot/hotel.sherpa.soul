@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef, useCallb
 import { rooms as initialRooms } from "../Components/HelperComponents/RoomsData";
 import { HOTEL_PRESET_PHOTOS } from "../Components/CMS/presetPhotos";
 
-const CMS_STORAGE_KEY = "HSS_CMS_DATA_V4";
+const CMS_STORAGE_KEY = "HSS_CMS_DATA_V5";
 const CMS_AUTH_KEY = "HSS_CMS_AUTH_TOKEN";
 const DEFAULT_PASSWORD = "sherpasoul2026";
 
@@ -252,7 +252,7 @@ const DEFAULT_CMS_DATA = {
   },
   sitePhotos: {
     // Homepage Hero
-    homeHero: "/changes_photo/deluxeRoom_ai.webp",
+    homeHero: "/hero/hero_deluxe_room.webp",
     // Rooms section (homepage cards)
     roomCard_budget: "/triple.webp",
     roomCard_deluxe: "/changes_photo/deluxeRoom_ai.webp",
@@ -334,6 +334,7 @@ export function CMSProvider({ children }) {
           localStorage.removeItem("HSS_CMS_DATA_V1");
           localStorage.removeItem("HSS_CMS_DATA_V2");
           localStorage.removeItem("HSS_CMS_DATA_V3");
+          localStorage.removeItem("HSS_CMS_DATA_V4");
         } catch (e) {
           // ignore
         }
@@ -365,6 +366,7 @@ export function CMSProvider({ children }) {
                     ? "deluxe-room"
                     : "family-room";
                 const catRoomNum = catSlug === "budget-family-room" ? "203" : catSlug === "deluxe-room" ? "201" : "302";
+                const enforcedPrice = r.price;
 
                 return {
                   ...r,
@@ -373,6 +375,7 @@ export function CMSProvider({ children }) {
                   roomNumber: catRoomNum,
                   image: cleanedImg,
                   Noroom: 2,
+                  price: enforcedPrice,
                 };
               })
             : DEFAULT_CMS_DATA.rooms;

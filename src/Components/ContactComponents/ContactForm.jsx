@@ -13,7 +13,7 @@ import {
 import React, { useState } from "react";
 import GetInTouch from "./GetInTouch";
 import { useTranslation } from "react-i18next";
-import { trackMetaEvent } from "../Analytics/pixelEvents";
+import { trackMetaEvent, trackWhatsAppClick } from "../Analytics/pixelEvents";
 import { sendEmailNotification } from "../Utils/emailService";
 
 export default function ContactForm() {
@@ -109,7 +109,7 @@ export default function ContactForm() {
             {/* Left Message */}
             <div className="text-slate-900">
               <div className="mb-10">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-[#FB6C01] text-xs font-semibold tracking-wide uppercase mb-4">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-[#c2410c] text-xs font-semibold tracking-wide uppercase mb-4">
                   <span>❖</span> {t("contact.badge", "Front Desk & Inquiries")}
                 </div>
                 <h2 className="text-4xl md:text-5xl font-bold mb-4 leading-tight text-[#01366E]">
@@ -256,11 +256,7 @@ export default function ContactForm() {
                         <p className="font-semibold">{statusMessage}</p>
                         <p className="mt-1 text-emerald-700 text-xs">
                           Need instant assistance? You can also reach our 24/7 Front Desk on WhatsApp:{" "}
-                          <a
-                            href="https://wa.me/9779818259472?text=Hi%20Hotel%20Sherpa%20Soul%2C%20I%20would%20like%20to%20check%20room%20availability."
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-bold underline text-emerald-900"
+                          <a href="https://wa.me/9779818259472?text=Hi%20Hotel%20Sherpa%20Soul%2C%20I%20would%20like%20to%20check%20room%20availability." target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsAppClick("contact_form_success", { cta_text: "+977 9818259472" })} className="font-bold underline text-emerald-900"
                           >
                             +977 9818259472
                           </a>
@@ -274,11 +270,7 @@ export default function ContactForm() {
                       <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
                       <div className="text-sm">
                         <p className="font-semibold">{statusMessage}</p>
-                        <a
-                          href="https://wa.me/9779818259472?text=Hi%20Hotel%20Sherpa%20Soul%2C%20I%20would%20like%20to%20check%20room%20availability."
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 inline-block bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold"
+                        <a href="https://wa.me/9779818259472?text=Hi%20Hotel%20Sherpa%20Soul%2C%20I%20would%20like%20to%20check%20room%20availability." target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsAppClick("contact_form_error", { cta_text: "Chat on WhatsApp" })} className="mt-2 inline-block bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold"
                         >
                           Chat on WhatsApp
                         </a>
