@@ -24,13 +24,55 @@ export default async function handler(req, res) {
       let rows;
       if (filterStatus === "all") {
         rows = await sql`
-          SELECT * FROM reviews 
+          SELECT 
+            id,
+            rating,
+            display_name as author,
+            display_name,
+            guest_name,
+            country,
+            room_type,
+            stay_month,
+            final_text as text,
+            final_text,
+            status,
+            tags,
+            reservation_id,
+            rejection_reason,
+            is_verified_stay as verified,
+            is_verified_stay,
+            created_at as date,
+            created_at,
+            moderated_at,
+            moderated_by
+          FROM reviews 
           ORDER BY created_at DESC 
           LIMIT ${limit}
         `;
       } else {
         rows = await sql`
-          SELECT * FROM reviews 
+          SELECT 
+            id,
+            rating,
+            display_name as author,
+            display_name,
+            guest_name,
+            country,
+            room_type,
+            stay_month,
+            final_text as text,
+            final_text,
+            status,
+            tags,
+            reservation_id,
+            rejection_reason,
+            is_verified_stay as verified,
+            is_verified_stay,
+            created_at as date,
+            created_at,
+            moderated_at,
+            moderated_by
+          FROM reviews 
           WHERE status = ${filterStatus}
           ORDER BY created_at DESC 
           LIMIT ${limit}
