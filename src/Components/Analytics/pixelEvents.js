@@ -123,6 +123,9 @@ export const trackEvent = (eventName, parameters = {}) => {
   });
 
   // 3. Google Analytics 4 (gtag.js) direct dispatch
+  if (typeof window.__hssLoadGA4 === "function") {
+    window.__hssLoadGA4();
+  }
   if (typeof window.gtag === "function") {
     const ga4EventMap = {
       PageView: "page_view",
@@ -220,6 +223,9 @@ export const trackBookingCompleted = ({
   });
 
   // 2. Direct GA4 gtag dispatch
+  if (typeof window.__hssLoadGA4 === "function") {
+    window.__hssLoadGA4();
+  }
   if (typeof window.gtag === "function") {
     window.gtag("event", "booking_completed", bookingParams);
     // Also dispatch standard purchase for GA4 monetization reports & DebugView

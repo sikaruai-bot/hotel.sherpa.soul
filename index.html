@@ -37,11 +37,12 @@
     <link rel="dns-prefetch" href="https://api.exchangerate-api.com" />
     <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Google Consent Mode Default & DataLayer Setup -->
+    <!-- Google Consent Mode Default, DataLayer Setup & Smart Deferred GA4 gtag.js -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       window.gtag = gtag;
+      window.__hssGa4Managed = true;
       var storedConsent = null;
       try { storedConsent = localStorage.getItem('hss_cookie_consent'); } catch (e) {}
       var isOptedOut = storedConsent === 'essential';
@@ -53,25 +54,29 @@
         'wait_for_update': 500
       });
       gtag('js', new Date());
-      gtag('config', 'G-E7Z3QDR3KD', { send_page_view: false });
-    </script>
+      gtag('config', 'G-E7Z3QDR3KD');
 
-    <!-- GA4 Direct gtag.js -->
-    <script>
       (function() {
         var ga4Loaded = false;
+        var events = ['touchstart', 'pointerdown', 'mousedown', 'mousemove', 'scroll', 'wheel', 'keydown', 'click'];
         function loadGA4() {
           if (ga4Loaded) return;
           ga4Loaded = true;
+          events.forEach(function(evt) {
+            window.removeEventListener(evt, loadGA4);
+          });
+          if (document.getElementById('ga4-gtag-script') || document.querySelector('script[src*="googletagmanager.com/gtag/js?id=G-E7Z3QDR3KD"]')) return;
           var s = document.createElement('script');
+          s.id = 'ga4-gtag-script';
           s.async = true;
           s.src = 'https://www.googletagmanager.com/gtag/js?id=G-E7Z3QDR3KD';
           document.head.appendChild(s);
         }
+        window.__hssLoadGA4 = loadGA4;
         function triggerGA4() {
           setTimeout(loadGA4, 15500);
         }
-        ['touchstart', 'scroll', 'click'].forEach(function(evt) {
+        events.forEach(function(evt) {
           window.addEventListener(evt, loadGA4, { once: true, passive: true });
         });
         if (document.readyState === 'complete') {

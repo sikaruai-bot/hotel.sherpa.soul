@@ -90,7 +90,7 @@ export default function MetaPixel() {
     }
   }, [location.pathname, location.search, metaPixelId, ga4Id, consent]);
 
-  // Dynamic Google Analytics 4 (GA4) Script & Global gtag Injection
+  // Fallback Google Analytics 4 (GA4) Script & Global gtag Injection (only when index.html did not already initialize it)
   useEffect(() => {
     const hasAnalyticsConsent = consent !== "essential";
     if (!ga4Id || !hasAnalyticsConsent) return;
@@ -102,13 +102,18 @@ export default function MetaPixel() {
       };
     }
 
-    // Check if gtag script already exists
-    let existingScript =
+    if (window.__hssGa4Managed) {
+      return;
+    }
+
+    const existingScript =
       document.getElementById("ga4-gtag-script") ||
       document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${ga4Id}"]`);
 
     if (!existingScript) {
+      const events = ["touchstart", "pointerdown", "mousedown", "mousemove", "scroll", "wheel", "keydown", "click"];
       const loadGtagScript = () => {
+        events.forEach((evt) => window.removeEventListener(evt, loadGtagScript));
         if (
           document.getElementById("ga4-gtag-script") ||
           document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${ga4Id}"]`)
@@ -122,12 +127,10 @@ export default function MetaPixel() {
         document.head.appendChild(script);
 
         window.gtag("js", new Date());
-        window.gtag("config", ga4Id, {
-          send_page_view: false, // SPA route changes tracked explicitly above
-        });
+        window.gtag("config", ga4Id);
       };
 
-      ["touchstart", "pointerdown", "scroll", "click", "keydown"].forEach((evt) => {
+      events.forEach((evt) => {
         window.addEventListener(evt, loadGtagScript, { once: true, passive: true });
       });
 
