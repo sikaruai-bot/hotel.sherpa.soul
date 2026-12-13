@@ -78,10 +78,12 @@ export default function HomeGoogleReviews() {
 
   useEffect(() => {
     let isMounted = true;
+    let timerId;
+    let idleId;
 
     async function fetchReviews() {
       try {
-        const res = await fetch("/api/reviews");
+        const res = await fetch("/api/reviews", { priority: "low" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (isMounted && data) {
@@ -94,10 +96,19 @@ export default function HomeGoogleReviews() {
       }
     }
 
-    fetchReviews();
+    // Defer below-the-fold reviews fetch slightly so it never contends with first-tap INP
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(() => fetchReviews(), { timeout: 1500 });
+    } else {
+      timerId = setTimeout(fetchReviews, 350);
+    }
 
     return () => {
       isMounted = false;
+      if (idleId && typeof window !== "undefined" && window.cancelIdleCallback) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId) clearTimeout(timerId);
     };
   }, []);
 

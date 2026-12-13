@@ -519,14 +519,25 @@ export function CMSProvider({ children }) {
       });
     };
 
-    // Defer fetch until after first paint & interaction so hero renders immediately without long tasks
+    // Defer fetch until after scroll/interaction settles so hero renders and taps respond without long tasks
+    let scrollFallbackTimer;
+    let delayTimer;
+    let triggered = false;
     const trigger = () => {
-      run();
+      if (triggered) return;
+      triggered = true;
       cleanup();
+      delayTimer = setTimeout(run, 350);
+    };
+    const onScrollFallback = () => {
+      clearTimeout(scrollFallbackTimer);
+      scrollFallbackTimer = setTimeout(trigger, 150);
     };
     const cleanup = () => {
+      clearTimeout(scrollFallbackTimer);
       if (typeof window !== "undefined") {
-        window.removeEventListener("scroll", trigger);
+        window.removeEventListener("scrollend", trigger);
+        window.removeEventListener("scroll", onScrollFallback);
         window.removeEventListener("touchstart", trigger);
         window.removeEventListener("mousemove", trigger);
       }
@@ -539,7 +550,11 @@ export function CMSProvider({ children }) {
     }
 
     if (typeof window !== "undefined") {
-      window.addEventListener("scroll", trigger, { passive: true, once: true });
+      if ("onscrollend" in window) {
+        window.addEventListener("scrollend", trigger, { passive: true, once: true });
+      } else {
+        window.addEventListener("scroll", onScrollFallback, { passive: true });
+      }
       window.addEventListener("touchstart", trigger, { passive: true, once: true });
       window.addEventListener("mousemove", trigger, { passive: true, once: true });
     }
@@ -553,6 +568,7 @@ export function CMSProvider({ children }) {
 
     return () => {
       cleanup();
+      clearTimeout(delayTimer);
       if (typeof window !== "undefined" && window.cancelIdleCallback) {
         window.cancelIdleCallback(id);
       } else {

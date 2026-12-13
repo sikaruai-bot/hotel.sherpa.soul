@@ -36,10 +36,23 @@ export default function Navbar() {
   ];
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
+    let ticking = false;
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const nextScrolled = window.scrollY > 50;
+        setIsScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const preloadBookingModal = () => {
+    import("./HelperComponents/BookingModal").catch(() => {});
+  };
 
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? "hidden" : "unset";
@@ -108,6 +121,8 @@ export default function Navbar() {
             </div>
             <button
               onClick={handleBookingClick}
+              onPointerEnter={preloadBookingModal}
+              onFocus={preloadBookingModal}
               className="hidden sm:inline-flex items-center gap-1 font-bold text-amber-300 hover:text-white transition-colors underline underline-offset-4 text-xs"
             >
               {t("nav.ribbonClaim", "Claim 10% Off →")}
@@ -147,6 +162,8 @@ export default function Navbar() {
               {/* Book Now Button */}
               <button
                 onClick={handleBookingClick}
+                onPointerEnter={preloadBookingModal}
+                onFocus={preloadBookingModal}
                 className="hidden sm:flex items-center justify-center bg-[#c2410c] hover:bg-[#9a3412] text-white px-5 lg:px-6 py-2.5 rounded-full font-semibold shadow-md hover:shadow-lg transition-all duration-200 text-sm lg:text-base hover:scale-[1.04] active:scale-[0.96]"
               >
                 {t("nav.quick", "Book Your Stay")}

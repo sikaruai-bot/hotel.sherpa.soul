@@ -343,9 +343,9 @@ const ROUTES = [
     canonical: 'https://hotelsherpasoul.com/',
     ogImage: 'https://hotelsherpasoul.com/hero1.webp',
     preload: `
-    <link rel="preload" as="image" href="/hero/hero_deluxe_room-480w.webp" type="image/webp" media="(max-width: 480px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/hero/hero_deluxe_room-mobile.webp" type="image/webp" media="(min-width: 481px) and (max-width: 768px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/hero/hero_deluxe_room.webp" type="image/webp" media="(min-width: 769px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/hero/hero_deluxe_room-480w.avif" type="image/avif" media="(max-width: 480px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/hero/hero_deluxe_room-mobile.avif" type="image/avif" media="(min-width: 481px) and (max-width: 768px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/hero/hero_deluxe_room.avif" type="image/avif" media="(min-width: 769px)" fetchpriority="high" />
     `,
     content: `
       ${NAV_HTML}
@@ -357,6 +357,9 @@ const ROUTES = [
               <div class="absolute inset-0">
                 <div class="absolute inset-0 transition-opacity duration-[2000ms] ease-in-out will-change-[opacity] opacity-100 z-10">
                   <picture class="w-full h-full block">
+                    <source media="(max-width: 480px)" srcset="/hero/hero_deluxe_room-480w.avif" type="image/avif" />
+                    <source media="(max-width: 768px)" srcset="/hero/hero_deluxe_room-mobile.avif" type="image/avif" />
+                    <source media="(min-width: 769px)" srcset="/hero/hero_deluxe_room.avif" type="image/avif" />
                     <source media="(max-width: 480px)" srcset="/hero/hero_deluxe_room-480w.webp" type="image/webp" />
                     <source media="(max-width: 768px)" srcset="/hero/hero_deluxe_room-mobile.webp" type="image/webp" />
                     <source media="(min-width: 769px)" srcset="/hero/hero_deluxe_room.webp" type="image/webp" />
@@ -2379,102 +2382,132 @@ function generateHtmlForRoute(route) {
   const fullAppHtml = `${cleanNav}<main id="main-content">${cleanBody}</main>${cleanFooter}${ACTION_BUTTONS_HTML.replace(/>\s+</g, '><').trim()}`;
   html = html.replace(/<div id="root"><\/div>/i, `<div id="root">${fullAppHtml}</div>`);
 
+  if (typeof buildAsyncCssBlock === 'function') {
+    const routeAsyncCssBlock = buildAsyncCssBlock(route);
+    html = html.replace('<!-- ROUTE_CRITICAL_CSS -->', routeAsyncCssBlock);
+  }
+
   return html;
 }
 
 console.log('🚀 Starting SSG Pre-rendering for Hotel Sherpa Soul...');
 
 // ============================================================================
-// CRITICAL CSS EXTRACTION & ASYNC FULL STYLESHEET LOADER (LCP Fix)
+// CRITICAL CSS EXTRACTION & ASYNC FULL STYLESHEET LOADER (LCP + TBT Fix)
 // ============================================================================
 const assetsDir = path.join(DIST_DIR, 'assets');
 const cssFile = fs.existsSync(assetsDir)
   ? fs.readdirSync(assetsDir).find(f => f.startsWith('index-') && f.endsWith('.css'))
   : null;
 
+let buildAsyncCssBlock = null;
+
 if (cssFile) {
   const cssHref = `/assets/${cssFile}`;
   const fullCss = fs.readFileSync(path.join(assetsDir, cssFile), 'utf8');
+  const postcss = require('postcss');
+  const baseRoot = postcss.parse(fullCss);
 
-  // Extract all classes from above-the-fold HTML across core routes (Navbar + Homepage + Rooms + Book Now)
-  const criticalClasses = new Set();
-  const classRe = /class=["']([^"']+)["']/g;
-  let cm;
-  const roomsRoute = ROUTES.find(r => r.path === '/rooms');
-  const bookNowRoute = ROUTES.find(r => r.path === '/book-now');
-  const sampleHtml = NAV_HTML + (ROUTES[0] ? ROUTES[0].content : '') + (roomsRoute ? roomsRoute.content : '') + (bookNowRoute ? bookNowRoute.content : '');
-  while ((cm = classRe.exec(sampleHtml)) !== null) {
-    cm[1].split(/\s+/).forEach(c => c && criticalClasses.add(c));
-  }
+  // Remove redundant @layer properties and top-level @property nodes from inlined critical CSS
+  baseRoot.nodes = baseRoot.nodes.filter(n => {
+    if (n.type === 'atrule' && n.name === 'property') return false;
+    if (n.type === 'atrule' && n.name === 'layer' && n.params === 'properties') return false;
+    return true;
+  });
 
-  // Ensure key layout utilities & display classes are preserved (including global action buttons, ribbons & content visibility)
-  [
+  const baseCriticalClasses = [
     'hidden', 'block', 'inline-block', 'flex', 'inline-flex', 'relative', 'absolute', 'fixed',
     'w-full', 'h-full', 'h-screen', 'min-h-screen', 'min-h-[85vh]', 'transition-all', 'duration-300',
     'justify-end', 'justify-start', 'justify-center', 'justify-between', 'items-end', 'items-start', 'items-center',
     'bottom-5', 'right-5', 'z-10', 'z-20', 'z-40', 'z-50', 'w-14', 'h-14', 'rounded-full', 'bg-green-500', 'bg-green-600', 'shadow-xl',
     'cv-auto-sm', 'cv-auto-md', 'cv-auto-lg', 'bg-contrast-orange', 'bg-contrast-dark',
     'pt-28', 'pb-16', 'md:pb-20', 'space-y-5', 'space-y-6', 'space-y-8', 'max-w-2xl', 'max-w-4xl', 'max-w-7xl', 'text-slate-600', 'text-slate-500', 'text-emerald-700'
-  ].forEach(c => criticalClasses.add(c));
+  ];
 
-  // Use PostCSS to produce 100% syntactically valid critical CSS without regex truncation errors
-  const postcss = require('postcss');
-  const root = postcss.parse(fullCss);
-
-  // Remove redundant @layer properties and top-level @property nodes from inlined critical CSS
-  // (Full properties are loaded asynchronously via full stylesheet)
-  root.nodes = root.nodes.filter(n => {
-    if (n.type === 'atrule' && n.name === 'property') return false;
-    if (n.type === 'atrule' && n.name === 'layer' && n.params === 'properties') return false;
-    return true;
-  });
-
-  function selectorMatches(selector) {
-    const cleanSelector = selector.replace(/\\/g, '');
-    for (const cls of criticalClasses) {
-      const escaped = cls.replace(/([.*+?^=!:${}()|\[\]\/\\])/g, '\\$1');
-      const re = new RegExp('\\.' + escaped + '(?![a-zA-Z0-9_-])');
-      if (re.test(cleanSelector)) return true;
+  const extractClasses = (htmlSnippet) => {
+    const set = new Set(baseCriticalClasses);
+    const classRe = /class=["']([^"']+)["']/g;
+    let cm;
+    while ((cm = classRe.exec(htmlSnippet)) !== null) {
+      cm[1].split(/\s+/).forEach(c => c && set.add(c));
     }
-    return false;
-  }
+    return set;
+  };
 
-  const utilitiesLayer = root.nodes.find(n => n.type === 'atrule' && n.name === 'layer' && n.params === 'utilities');
-  if (utilitiesLayer) {
-    utilitiesLayer.walkRules(rule => {
-      if (!selectorMatches(rule.selector)) {
-        rule.remove();
-      }
+  buildAsyncCssBlock = (route) => {
+    const isHome = route.path === '/';
+    const routeHtmlSlice = isHome
+      ? (route.content.split('<!-- 2. Direct Booking Offer -->')[0] || route.content)
+      : route.content;
+    const sampleHtml = NAV_HTML + ACTION_BUTTONS_HTML + routeHtmlSlice;
+    const criticalClasses = extractClasses(sampleHtml);
+    const matchers = Array.from(criticalClasses).map(cls => {
+      const escaped = cls.replace(/([.*+?^=!:${}()|\[\]\/\\])/g, '\\$1');
+      return new RegExp('\\.' + escaped + '(?![a-zA-Z0-9_-])');
     });
-    utilitiesLayer.walkAtRules(atRule => {
-      if (atRule.nodes && atRule.nodes.length === 0) {
-        atRule.remove();
+
+    const selectorMatches = (selector) => {
+      const cleanSelector = selector.replace(/\\/g, '');
+      for (let i = 0; i < matchers.length; i++) {
+        if (matchers[i].test(cleanSelector)) return true;
       }
-    });
-  }
+      return false;
+    };
 
-  const criticalCss = root.toString();
-  // Minify critical CSS to keep <head> size minimal
-  const minifiedCriticalCss = criticalCss
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s{2,}/g, ' ')
-    .replace(/\s*([{}:;,])\s*/g, '$1')
-    .trim();
-  const criticalStyleTag = `<style id="critical-css">${minifiedCriticalCss}</style>`;
+    const root = baseRoot.clone();
+    const utilitiesLayer = root.nodes.find(n => n.type === 'atrule' && n.name === 'layer' && n.params === 'utilities');
+    if (utilitiesLayer) {
+      utilitiesLayer.walkRules(rule => {
+        if (!selectorMatches(rule.selector)) {
+          rule.remove();
+        }
+      });
+      utilitiesLayer.walkAtRules(atRule => {
+        if (atRule.nodes && atRule.nodes.length === 0) {
+          atRule.remove();
+        }
+      });
+    }
 
-  const standardCssBlock = `<link rel="stylesheet" href="${cssHref}" crossorigin />`;
+    // Collect referenced CSS variables after pruning utilities so unused @layer theme tokens are stripped
+    const nonThemeCss = root.nodes
+      .filter(n => !(n.type === 'atrule' && n.name === 'layer' && n.params === 'theme'))
+      .map(n => n.toString())
+      .join('');
+    const themeLayer = root.nodes.find(n => n.type === 'atrule' && n.name === 'layer' && n.params === 'theme');
+    if (themeLayer) {
+      themeLayer.walkDecls(decl => {
+        if (decl.prop.startsWith('--') && !decl.prop.startsWith('--default-') && decl.prop !== '--spacing') {
+          if (!nonThemeCss.includes(`var(${decl.prop}`)) {
+            decl.remove();
+          }
+        }
+      });
+    }
 
-  // Standard CSS link in head (evaluated before FCP to guarantee 0ms post-FCP TBT)
+    const minifiedCriticalCss = root.toString()
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\s*([{}:;,])\s*/g, '$1')
+      .trim();
+
+    if (isHome) {
+      console.log(`✓ Home above-the-fold Critical CSS: ${minifiedCriticalCss.length} bytes (~${require('zlib').gzipSync(minifiedCriticalCss).length} bytes gzip). Full CSS set to async.`);
+    }
+    const criticalStyleTag = `<style id="critical-css">${minifiedCriticalCss}</style>`;
+    return `${criticalStyleTag}\n    <link rel="preload" href="${cssHref}" as="style" crossorigin onload="this.onload=null;this.rel='stylesheet'" />\n    <noscript><link rel="stylesheet" href="${cssHref}" crossorigin /></noscript>`;
+  };
+
+  // Replace stylesheet link with route critical CSS placeholder
   const linkRegex = new RegExp(`<link rel="stylesheet"[^>]*href="${cssHref.replace(/\./g, '\\.')}"[^>]*>`, 'i');
   if (linkRegex.test(templateHtml)) {
-    templateHtml = templateHtml.replace(linkRegex, standardCssBlock);
+    templateHtml = templateHtml.replace(linkRegex, '<!-- ROUTE_CRITICAL_CSS -->');
   } else {
-    templateHtml = templateHtml.replace(/<link rel="stylesheet"[^>]*>/i, standardCssBlock);
+    templateHtml = templateHtml.replace(/<link rel="stylesheet"[^>]*>/i, '<!-- ROUTE_CRITICAL_CSS -->');
   }
 
   // Remove modulepreloads from <head> so they do not block initial LCP & FCP
   templateHtml = templateHtml.replace(/<link rel="modulepreload"[^>]*>\s*/gi, '');
-  console.log(`✓ Critical CSS inlined (${minifiedCriticalCss.length} bytes, ~${require('zlib').gzipSync(minifiedCriticalCss).length} bytes gzip). Full CSS set to async.`);
 }
 
 

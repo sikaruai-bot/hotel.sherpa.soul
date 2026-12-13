@@ -59,6 +59,9 @@ import { rooms as defaultRooms } from "../HelperComponents/RoomsData";
 
 // ─── CRITICAL: These paths MUST match the <link rel="preload"> in index.html ───
 // If you rename these files, update imagesrcset in index.html too.
+const HERO_480_AVIF = "/hero/hero_deluxe_room-480w.avif";
+const HERO_MOBILE_AVIF = "/hero/hero_deluxe_room-mobile.avif";
+const HERO_DESKTOP_AVIF = "/hero/hero_deluxe_room.avif";
 const HERO_480_SRC = "/hero/hero_deluxe_room-480w.webp";
 const HERO_MOBILE_SRC = "/hero/hero_deluxe_room-mobile.webp";
 const HERO_DESKTOP_SRC = "/hero/hero_deluxe_room.webp";
@@ -217,6 +220,25 @@ export default function HomeIntro() {
                */}
               {index === 0 ? (
                 <picture className="w-full h-full block">
+                  {slide.isLocal && (
+                    <>
+                      <source
+                        media="(max-width: 480px)"
+                        srcSet={HERO_480_AVIF}
+                        type="image/avif"
+                      />
+                      <source
+                        media="(max-width: 768px)"
+                        srcSet={HERO_MOBILE_AVIF}
+                        type="image/avif"
+                      />
+                      <source
+                        media="(min-width: 769px)"
+                        srcSet={HERO_DESKTOP_AVIF}
+                        type="image/avif"
+                      />
+                    </>
+                  )}
                   <source
                     media="(max-width: 480px)"
                     srcSet={HERO_480_SRC}
@@ -346,6 +368,8 @@ export default function HomeIntro() {
               </a>
 
               <button
+                onPointerEnter={() => import("../HelperComponents/BookingModal").catch(() => {})}
+                onFocus={() => import("../HelperComponents/BookingModal").catch(() => {})}
                 onClick={() => {
                   trackBookingClick("home_hero_book_direct", {
                     cta_text: "Book Direct & Save 10%",

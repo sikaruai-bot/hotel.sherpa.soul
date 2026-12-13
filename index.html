@@ -29,15 +29,13 @@
     <!-- Performance: Route-specific LCP Preload Placeholder -->
     <!-- ROUTE_PRELOAD -->
 
-    <!-- Performance: Preconnect to 2 critical origins only (Meta Pixel & Currency API) -->
-    <link rel="preconnect" href="https://connect.facebook.net" crossorigin />
+    <!-- Performance: DNS Prefetch only (avoids unused preconnect TLS overhead on initial load) -->
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     <link rel="dns-prefetch" href="https://connect.facebook.net" />
-    <link rel="preconnect" href="https://open.er-api.com" crossorigin />
     <link rel="dns-prefetch" href="https://open.er-api.com" />
     <link rel="dns-prefetch" href="https://api.exchangerate-api.com" />
-    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 
-    <!-- Google Consent Mode Default, DataLayer Setup & Smart Deferred GA4 gtag.js -->
+    <!-- Google Consent Mode Default, DataLayer Setup & INP-Safe Deferred GA4 gtag.js -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -57,32 +55,62 @@
       gtag('config', 'G-E7Z3QDR3KD');
 
       (function() {
-        var ga4Loaded = false;
-        var events = ['touchstart', 'pointerdown', 'mousedown', 'mousemove', 'scroll', 'wheel', 'keydown', 'click'];
-        function loadGA4() {
-          if (ga4Loaded) return;
-          ga4Loaded = true;
-          events.forEach(function(evt) {
-            window.removeEventListener(evt, loadGA4);
-          });
+        var ga4Scheduled = false;
+        var ga4Injected = false;
+        var inputEvents = ['touchstart', 'pointerdown', 'mousedown', 'mousemove', 'keydown', 'click'];
+        var scrollTimer = null;
+
+        function yieldAfterPaint(cb, delayMs) {
+          var run = function() { setTimeout(cb, delayMs || 0); };
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(run);
+          } else {
+            run();
+          }
+        }
+
+        function injectGA4() {
+          if (ga4Injected) return;
+          ga4Injected = true;
           if (document.getElementById('ga4-gtag-script') || document.querySelector('script[src*="googletagmanager.com/gtag/js?id=G-E7Z3QDR3KD"]')) return;
           var s = document.createElement('script');
           s.id = 'ga4-gtag-script';
           s.async = true;
+          s.fetchPriority = 'low';
           s.src = 'https://www.googletagmanager.com/gtag/js?id=G-E7Z3QDR3KD';
           document.head.appendChild(s);
         }
-        window.__hssLoadGA4 = loadGA4;
-        function triggerGA4() {
-          setTimeout(loadGA4, 15500);
+
+        function scheduleGA4(immediate) {
+          if (ga4Scheduled) return;
+          ga4Scheduled = true;
+          window.__appInteractionTriggered = true;
+          inputEvents.forEach(function(evt) { window.removeEventListener(evt, onInteract); });
+          window.removeEventListener('scrollend', onScrollEnd);
+          window.removeEventListener('scroll', onScrollFallback);
+          yieldAfterPaint(injectGA4, immediate ? 0 : 80);
         }
-        events.forEach(function(evt) {
-          window.addEventListener(evt, loadGA4, { once: true, passive: true });
-        });
-        if (document.readyState === 'complete') {
-          triggerGA4();
+
+        function onInteract() { scheduleGA4(false); }
+        function onScrollEnd() { scheduleGA4(false); }
+        function onScrollFallback() {
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(onScrollEnd, 120);
+        }
+
+        window.__hssLoadGA4 = function() { scheduleGA4(true); };
+        inputEvents.forEach(function(evt) { window.addEventListener(evt, onInteract, { once: true, passive: true }); });
+        if ('onscrollend' in window) {
+          window.addEventListener('scrollend', onScrollEnd, { once: true, passive: true });
         } else {
-          window.addEventListener('load', triggerGA4, { once: true });
+          window.addEventListener('scroll', onScrollFallback, { passive: true });
+        }
+
+        var triggerIdle = function() { setTimeout(function() { scheduleGA4(false); }, 15500); };
+        if (document.readyState === 'complete') {
+          triggerIdle();
+        } else {
+          window.addEventListener('load', triggerIdle, { once: true });
         }
       })();
     </script>
@@ -97,14 +125,22 @@
       function loadPixel() {
         if (f._fbqLoaded) return;
         f._fbqLoaded = true;
-        t=b.createElement(e);t.async=!0;
+        t=b.createElement(e);t.async=!0;t.fetchPriority='low';
         t.src=v;s=b.getElementsByTagName(e)[0];
         s.parentNode.insertBefore(t,s);
       }
-      setTimeout(loadPixel, 15000);
-      ['touchstart', 'scroll', 'click'].forEach(function(evt) {
-        window.addEventListener(evt, loadPixel, { once: true, passive: true });
+      function schedulePixel() {
+        if (f._fbqScheduled) return;
+        f._fbqScheduled = true;
+        setTimeout(loadPixel, 900);
+      }
+      setTimeout(loadPixel, 16000);
+      ['touchstart', 'mousemove', 'keydown', 'click'].forEach(function(evt) {
+        window.addEventListener(evt, schedulePixel, { once: true, passive: true });
       });
+      if ('onscrollend' in window) {
+        window.addEventListener('scrollend', schedulePixel, { once: true, passive: true });
+      }
       }(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('consent', 'grant');
@@ -113,32 +149,41 @@
     </script>
     <!-- END META PIXEL PROTECTION -->
 
-    <!-- Deferred Third-Party Integration (Chatbot) to protect Mobile FCP & LCP -->
+    <!-- Deferred Third-Party Integration (Chatbot) staggered past INP & LCP windows -->
     <script>
       (function() {
         var scriptsLoaded = false;
-        function loadDeferredThirdParties() {
+        function injectWidget() {
           if (scriptsLoaded) return;
           scriptsLoaded = true;
-
-          // AI Chatbot Widget
           var chatScript = document.createElement('script');
           chatScript.src = '/widget.js';
           chatScript.defer = true;
+          chatScript.fetchPriority = 'low';
           document.body.appendChild(chatScript);
         }
+        function scheduleWidget() {
+          if (scriptsLoaded) return;
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(function() { setTimeout(injectWidget, 1800); }, { timeout: 3000 });
+          } else {
+            setTimeout(injectWidget, 1800);
+          }
+        }
 
-        // Trigger loading after critical rendering or user interaction
         if (document.readyState === 'complete') {
-          setTimeout(loadDeferredThirdParties, 15500);
+          setTimeout(injectWidget, 16500);
         } else {
           window.addEventListener('load', function() {
-            setTimeout(loadDeferredThirdParties, 15500);
-          });
+            setTimeout(injectWidget, 16500);
+          }, { once: true });
         }
-        ['touchstart', 'scroll', 'mousemove', 'keydown', 'click'].forEach(function(evt) {
-          window.addEventListener(evt, loadDeferredThirdParties, { once: true, passive: true });
+        ['touchstart', 'mousemove', 'keydown', 'click'].forEach(function(evt) {
+          window.addEventListener(evt, scheduleWidget, { once: true, passive: true });
         });
+        if ('onscrollend' in window) {
+          window.addEventListener('scrollend', scheduleWidget, { once: true, passive: true });
+        }
       })();
     </script>
 

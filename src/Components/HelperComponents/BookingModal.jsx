@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { X, Users, Bed, Wifi, Car, Coffee, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "../Utils/api";
@@ -130,47 +129,37 @@ const BookingModal = ({ isOpen, onClose, selectedLanguage = "EN" }) => {
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        {/* Backdrop */}
-        <motion.div
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-        />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ animation: "fadeIn 0.18s ease-out both" }}
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-200"
+        onClick={onClose}
+      />
 
-        {/* Modal */}
-        <motion.div
-          className="relative w-full max-w-6xl max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden"
-          initial={{ scale: 0.9, opacity: 0, y: 20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.9, opacity: 0, y: 20 }}
-          transition={{ type: "spring", stiffness: 300, damping: 25 }}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-200">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">
-                {t("modal.title")}
-              </h2>
-              <p className="text-gray-600 mt-1">{t("modal.subtitle")}</p>
-            </div>
-            <motion.button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <X size={24} className="text-gray-500" />
-            </motion.button>
+      {/* Modal */}
+      <div
+        className="relative w-full max-w-6xl max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden transition-transform duration-200"
+        style={{ contain: "layout style paint" }}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">
+              {t("modal.title")}
+            </h2>
+            <p className="text-gray-600 mt-1">{t("modal.subtitle")}</p>
           </div>
+          <button
+            onClick={onClose}
+            aria-label="Close modal"
+            className="p-2 hover:bg-gray-100 rounded-full transition-transform duration-150 hover:scale-110 active:scale-90"
+          >
+            <X size={24} className="text-gray-500" />
+          </button>
+        </div>
 
           {/* 10% Direct Discount Banner */}
           <div className="bg-gradient-to-r from-amber-500/15 via-[#FB6C01]/15 to-amber-500/15 border-b border-amber-300/40 px-6 py-2.5 flex items-center justify-between text-xs sm:text-sm">
@@ -189,11 +178,7 @@ const BookingModal = ({ isOpen, onClose, selectedLanguage = "EN" }) => {
           <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
             {loading && (
               <div className="flex items-center justify-center py-12">
-                <motion.div
-                  className="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                />
+                <div className="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full animate-spin" />
                 <span className="ml-3 text-gray-600">{t("modal.load")}</span>
               </div>
             )}
@@ -202,14 +187,12 @@ const BookingModal = ({ isOpen, onClose, selectedLanguage = "EN" }) => {
               <div className="text-center py-12">
                 <div className="text-red-500 text-lg mb-2">⚠️ Error</div>
                 <p className="text-gray-600 mb-4">{error}</p>
-                <motion.button
+                <button
                   onClick={fetchRooms}
-                  className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
                   {t("modal.try")}
-                </motion.button>
+                </button>
               </div>
             )}
 
@@ -234,15 +217,12 @@ const BookingModal = ({ isOpen, onClose, selectedLanguage = "EN" }) => {
                   }
 
                   return (
-                    <motion.div
+                    <div
                       key={room.id}
-                      className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
-                      whileHover={{ y: -2, scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                       onClick={() => {
                         handleRoomSelect(room);
                       }}
-                      layout
                     >
                       {/* Room Image */}
                       <div className="relative h-48 overflow-hidden bg-slate-100">
@@ -349,20 +329,18 @@ const BookingModal = ({ isOpen, onClose, selectedLanguage = "EN" }) => {
                               </div>
                             )}
                           </div>
-                          <motion.button
-                            className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors bg-[#01366E] text-white hover:bg-[#072340] shadow"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
+                          <button
+                            className="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-[#01366E] text-white hover:bg-[#072340] shadow hover:scale-105 active:scale-95"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleRoomSelect(room);
                             }}
                           >
                             {t("modal.book")}
-                          </motion.button>
+                          </button>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
@@ -384,9 +362,8 @@ const BookingModal = ({ isOpen, onClose, selectedLanguage = "EN" }) => {
               </div>
             </div>
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+        </div>
+      </div>
   );
 };
 

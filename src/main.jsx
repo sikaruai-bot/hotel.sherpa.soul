@@ -15,18 +15,18 @@ if (rootElement) {
 
   if (rootElement.hasChildNodes()) {
     let hydrated = false;
+    let scrollFallbackTimer = null;
+    const interactionEvents = ["touchstart", "pointerdown", "pointermove", "mousemove", "keydown", "click"];
 
     const cleanupListeners = () => {
-      ["touchstart", "pointerdown", "scroll", "keydown", "click"].forEach((evt) => {
-        window.removeEventListener(evt, triggerHydration, { passive: true });
+      interactionEvents.forEach((evt) => {
+        window.removeEventListener(evt, triggerHydration);
       });
+      window.removeEventListener("scrollend", triggerHydration);
+      window.removeEventListener("scroll", onScrollFallback);
     };
 
-    const triggerHydration = () => {
-      if (hydrated) return;
-      hydrated = true;
-      cleanupListeners();
-
+    const runHydration = () => {
       startTransition(() => {
         hydrateRoot(rootElement, appElement, {
           onRecoverableError(error) {
@@ -36,14 +36,48 @@ if (rootElement) {
           },
         });
       });
+
+      // Preload BookingModal chunk during idle so booking CTA opens instantaneously
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(() => {
+          import("./Components/HelperComponents/BookingModal").catch(() => {});
+        }, { timeout: 2500 });
+      }
     };
 
-    // Attach interaction listeners for instant responsive hydration
-    ["touchstart", "pointerdown", "scroll", "keydown", "click"].forEach((evt) => {
+    const triggerHydration = async (evt) => {
+      if (hydrated) return;
+      hydrated = true;
+      cleanupListeners();
+
+      // Yield past input frame before hydrating when triggered by a tap/click so INP stays < 200ms
+      const isDirectTap = evt && (evt.type === "touchstart" || evt.type === "pointerdown" || evt.type === "click");
+      if (isDirectTap) {
+        if ("scheduler" in window && "yield" in window.scheduler) {
+          await window.scheduler.yield();
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+      }
+      runHydration();
+    };
+
+    const onScrollFallback = () => {
+      clearTimeout(scrollFallbackTimer);
+      scrollFallbackTimer = setTimeout(() => triggerHydration(), 120);
+    };
+
+    // Attach interaction listeners for proactive / yielded responsive hydration
+    interactionEvents.forEach((evt) => {
       window.addEventListener(evt, triggerHydration, { once: true, passive: true });
     });
+    if ("onscrollend" in window) {
+      window.addEventListener("scrollend", triggerHydration, { once: true, passive: true });
+    } else {
+      window.addEventListener("scroll", onScrollFallback, { passive: true });
+    }
 
-    // If interaction bootstrap already captured user activity, hydrate immediately
+    // If interaction bootstrap already captured user activity, hydrate immediately (yielded)
     if (typeof window !== "undefined" && window.__appInteractionTriggered) {
       triggerHydration();
     }
@@ -54,7 +88,7 @@ if (rootElement) {
         if ("requestIdleCallback" in window) {
           window.requestIdleCallback(() => triggerHydration(), { timeout: 2000 });
         } else {
-          setTimeout(triggerHydration, 1000);
+          setTimeout(() => triggerHydration(), 1000);
         }
       };
 
