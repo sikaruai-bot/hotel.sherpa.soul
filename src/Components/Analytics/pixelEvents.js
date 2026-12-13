@@ -1,6 +1,36 @@
 const envPixelId = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env.VITE_META_PIXEL_ID : null;
 const DEFAULT_META_PIXEL_IDS = envPixelId ? [envPixelId] : ["1022329224109595"];
 const initializedPixelIds = new Set();
+const recentEventDispatches = new Map();
+const completedTransactions = new Set();
+let eventSequence = 0;
+
+const DEDUP_WINDOW_MS = 1500;
+const DEDUP_EVENT_NAMES = new Set([
+  "booking_click",
+  "begin_booking",
+  "whatsapp_click",
+  "phone_call_click",
+  "email_click",
+  "review_submit",
+  "contact",
+  "generate_lead",
+]);
+
+function generateEventId() {
+  eventSequence += 1;
+  return `hss_${Date.now().toString(36)}_${eventSequence}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function shouldSkipDuplicate(dedupKey) {
+  const now = Date.now();
+  const prevTs = recentEventDispatches.get(dedupKey);
+  if (prevTs && now - prevTs < DEDUP_WINDOW_MS) {
+    return true;
+  }
+  recentEventDispatches.set(dedupKey, now);
+  return false;
+}
 
 export const isDebugMode = () => {
   if (typeof window === "undefined") return false;
@@ -93,14 +123,55 @@ const STANDARD_META_EVENTS = [
   "CompleteRegistration",
 ];
 
+const GA4_EVENT_MAP = {
+  PageView: "page_view",
+  InitiateCheckout: "begin_booking",
+  begin_booking: "begin_booking",
+  booking_click: "booking_click",
+  Lead: "generate_lead",
+  Purchase: "purchase",
+  purchase: "purchase",
+  booking_completed: "booking_completed",
+  booking_confirmed: "booking_completed",
+  Contact: "contact",
+  ViewContent: "view_room",
+  view_room: "view_room",
+  WhatsAppClick: "whatsapp_click",
+  whatsapp_click: "whatsapp_click",
+  PhoneClick: "phone_call_click",
+  phone_click: "phone_call_click",
+  phone_call_click: "phone_call_click",
+  EmailClick: "email_click",
+  email_click: "email_click",
+  review_submit: "review_submit",
+  OtaClick: "ota_click",
+  ota_click: "ota_click",
+  GoogleMapsClick: "maps_click",
+  ContactFormSubmit: "form_submit",
+  BookingFormSubmit: "booking_submit",
+  booking_submit: "booking_submit",
+};
+
 export const trackEvent = (eventName, parameters = {}) => {
   if (typeof window === "undefined") return;
   const consent = getConsent();
   if (consent === "essential") return;
 
+  const gaEventName = GA4_EVENT_MAP[eventName] || eventName;
+
+  // Deduplicate rapid double-triggers (e.g. React onClick + document bubble listener)
+  if (DEDUP_EVENT_NAMES.has(gaEventName)) {
+    const channelSuffix = gaEventName === "contact" && parameters?.channel ? `:${parameters.channel}` : "";
+    if (shouldSkipDuplicate(`${gaEventName}${channelSuffix}`)) {
+      return;
+    }
+  }
+
+  const eventId = parameters.event_id || generateEventId();
   const currentPath = window.location.pathname || "/";
   const enrichedParams = {
     page_type: currentPath === "/" ? "home" : currentPath.replace(/^\//, ""),
+    event_id: eventId,
     ...parameters,
   };
 
@@ -108,9 +179,9 @@ export const trackEvent = (eventName, parameters = {}) => {
   initializeMetaPixel();
   if (window.fbq) {
     if (STANDARD_META_EVENTS.includes(eventName)) {
-      window.fbq("track", eventName, enrichedParams);
+      window.fbq("track", eventName, enrichedParams, { eventID: eventId });
     } else {
-      window.fbq("trackCustom", eventName, enrichedParams);
+      window.fbq("trackCustom", eventName, enrichedParams, { eventID: eventId });
     }
   }
 
@@ -127,36 +198,6 @@ export const trackEvent = (eventName, parameters = {}) => {
     window.__hssLoadGA4();
   }
   if (typeof window.gtag === "function") {
-    const ga4EventMap = {
-      PageView: "page_view",
-      InitiateCheckout: "begin_booking",
-      begin_booking: "begin_booking",
-      booking_click: "booking_click",
-      Lead: "generate_lead",
-      Purchase: "purchase",
-      purchase: "purchase",
-      booking_completed: "booking_completed",
-      booking_confirmed: "booking_completed",
-      Contact: "contact",
-      ViewContent: "view_room",
-      view_room: "view_room",
-      WhatsAppClick: "whatsapp_click",
-      whatsapp_click: "whatsapp_click",
-      PhoneClick: "phone_call_click",
-      phone_click: "phone_call_click",
-      phone_call_click: "phone_call_click",
-      EmailClick: "email_click",
-      email_click: "email_click",
-      review_submit: "review_submit",
-      OtaClick: "ota_click",
-      ota_click: "ota_click",
-      GoogleMapsClick: "maps_click",
-      ContactFormSubmit: "form_submit",
-      BookingFormSubmit: "booking_submit",
-      booking_submit: "booking_submit",
-    };
-
-    const gaEventName = ga4EventMap[eventName] || eventName;
     window.gtag("event", gaEventName, enrichedParams);
   }
 };
@@ -179,6 +220,11 @@ export const trackBookingCompleted = ({
   const currentPath = window.location.pathname || "/";
   const numValue = Number(value) || 0;
   const refId = String(booking_id || transaction_id || `HSS-${Date.now().toString().slice(-6)}`);
+  if (completedTransactions.has(refId)) {
+    return;
+  }
+  completedTransactions.add(refId);
+  const eventId = `purchase_${refId}`;
   const roomTypeStr = String(room_type || "Deluxe Room");
 
   const bookingParams = {
@@ -189,6 +235,7 @@ export const trackBookingCompleted = ({
     currency,
     booking_id: refId,
     transaction_id: refId,
+    event_id: eventId,
     page_path: currentPath,
     ...(isDebugMode() ? { ...(isDebugMode() ? { debug_mode: true } : {}), } : {}),
     ...extra,

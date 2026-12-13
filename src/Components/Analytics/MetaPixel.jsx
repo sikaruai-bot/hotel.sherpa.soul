@@ -147,25 +147,31 @@ export default function MetaPixel() {
       const link = event.target.closest("a");
       if (!link) return;
 
-      const href = link.href || link.getAttribute("href") || "";
-      if (href.startsWith("mailto:")) {
-        const rawEmail = href.replace(/^mailto:/i, "").trim();
+      const rawAttrHref = (link.getAttribute("href") || "").trim();
+      const resolvedHref = (link.href || rawAttrHref).trim();
+      const lowerRawHref = rawAttrHref.toLowerCase();
+
+      if (lowerRawHref.startsWith("mailto:")) {
+        const rawEmail = rawAttrHref.replace(/^mailto:/i, "").trim();
         trackEmailClick("link_click", {
           email: rawEmail,
-          click_url: href,
+          click_url: resolvedHref,
           page_path: window.location.pathname || "/",
         });
-        trackMetaEvent("Contact", { contact_method: "email" });
-      } else if (href.includes("wa.me") || href.includes("whatsapp.com") || href.includes("api.whatsapp.com")) {
+      } else if (
+        resolvedHref.includes("wa.me/") ||
+        resolvedHref.includes("whatsapp.com/") ||
+        resolvedHref.includes("api.whatsapp.com/")
+      ) {
         trackWhatsAppClick("link_click", {
-          click_url: href,
+          click_url: resolvedHref,
           page_path: window.location.pathname || "/",
         });
-      } else if (href.startsWith("tel:")) {
-        const rawPhone = href.replace(/^tel:/i, "").trim();
+      } else if (lowerRawHref.startsWith("tel:")) {
+        const rawPhone = rawAttrHref.replace(/^tel:/i, "").trim();
         trackPhoneClick("link_click", {
           phone_number: rawPhone,
-          click_url: href,
+          click_url: resolvedHref,
           page_path: window.location.pathname || "/",
         });
       }

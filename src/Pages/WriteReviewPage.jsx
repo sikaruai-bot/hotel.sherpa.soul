@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Star,
@@ -57,11 +57,54 @@ export default function WriteReviewPage() {
   const [polishError, setPolishError] = useState("");
   const [usePolished, setUsePolished] = useState(true);
 
-  // Submission state
+  // Submission & Bot Protection state
+  const formLoadedAtRef = useRef(Date.now());
+  const turnstileContainerRef = useRef(null);
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "";
+  const [honeypot, setHoneypot] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
   const [consentConfirmed, setConsentConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState(null);
+
+  // Load Cloudflare Turnstile or Google reCAPTCHA v3 on review page when site key is configured
+  useEffect(() => {
+    if (turnstileSiteKey) {
+      const renderWidget = () => {
+        if (window.turnstile && turnstileContainerRef.current) {
+          turnstileContainerRef.current.innerHTML = "";
+          window.turnstile.render(turnstileContainerRef.current, {
+            sitekey: turnstileSiteKey,
+            callback: (token) => setCaptchaToken(token),
+            "expired-callback": () => setCaptchaToken(""),
+          });
+        }
+      };
+      if (window.turnstile) {
+        renderWidget();
+      } else if (!document.getElementById("cf-turnstile-script")) {
+        const script = document.createElement("script");
+        script.id = "cf-turnstile-script";
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.onload = renderWidget;
+        document.head.appendChild(script);
+      }
+      return;
+    }
+
+    if (recaptchaSiteKey && !document.getElementById("recaptcha-v3-script")) {
+      const script = document.createElement("script");
+      script.id = "recaptcha-v3-script";
+      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(recaptchaSiteKey)}`;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+  }, [turnstileSiteKey, recaptchaSiteKey, verifiedStay]);
 
   // Auto-verify if params provided in URL
   useEffect(() => {
@@ -84,6 +127,8 @@ export default function WriteReviewPage() {
       const res = await api.post("/reviews-verify", {
         bookingReference: cleanRef,
         emailOrPhone: contactVal || contactInfo,
+        honeypot,
+        website_hp: honeypot,
       });
 
       if (res.data?.verified) {
@@ -190,10 +235,31 @@ export default function WriteReviewPage() {
       return;
     }
 
+    if (honeypot) {
+      return;
+    }
+
+    if (turnstileSiteKey && !captchaToken) {
+      setSubmitError("Please complete the human verification challenge before submitting.");
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError("");
 
     try {
+      let resolvedCaptchaToken = captchaToken || null;
+      if (!resolvedCaptchaToken && recaptchaSiteKey && typeof window !== "undefined" && window.grecaptcha) {
+        resolvedCaptchaToken = await new Promise((resolve) => {
+          window.grecaptcha.ready(() => {
+            window.grecaptcha
+              .execute(recaptchaSiteKey, { action: "review_submit" })
+              .then(resolve)
+              .catch(() => resolve(null));
+          });
+        });
+      }
+
       const payload = {
         reservationId: verifiedStay.reservationId,
         rating,
@@ -206,11 +272,15 @@ export default function WriteReviewPage() {
         aiPolished: Boolean(polishResult && usePolished),
         aiAuditTrail: polishResult?.changes_made ? { changes: polishResult.changes_made, engine: polishResult.engine } : null,
         consentConfirmed: true,
+        honeypot,
+        website_hp: honeypot,
+        formRenderedAt: formLoadedAtRef.current,
+        captchaToken: resolvedCaptchaToken,
       };
 
       const res = await api.post("/reviews-submit", payload);
 
-      if (res.data?.success) {
+      if (res.data?.success && !res.data?.botFiltered) {
         setSubmitSuccess(res.data);
         trackReviewSubmit({
           review_id: res.data.reviewId,
@@ -291,6 +361,22 @@ export default function WriteReviewPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Hidden Honeypot Trap against automated bot spam */}
+            <div
+              style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", overflow: "hidden" }}
+              aria-hidden="true"
+            >
+              <label htmlFor="review-website-hp">Leave this field empty</label>
+              <input
+                id="review-website-hp"
+                name="website_hp"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
             {/* Step 1: Verified Stay Lookup */}
             <section className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
               <div className="flex items-center justify-between mb-4">
@@ -660,6 +746,12 @@ export default function WriteReviewPage() {
                   </span>
                 </div>
               </div>
+
+              {turnstileSiteKey && (
+                <div className="mt-4">
+                  <div ref={turnstileContainerRef} className="min-h-[65px]" />
+                </div>
+              )}
 
               {submitError && (
                 <div className="mt-4 flex items-center gap-2 text-xs text-rose-700 bg-rose-50 p-3 rounded-lg border border-rose-200">

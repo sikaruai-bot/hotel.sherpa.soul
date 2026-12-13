@@ -1,5 +1,6 @@
 import { sql } from "./_db.js";
 import { parseJsonBody } from "./_auth.js";
+import { checkRateLimit } from "./_rateLimit.js";
 
 function anonymizeName(name) {
   if (!name || typeof name !== "string") return "Verified Guest";
@@ -40,7 +41,25 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Malformed request payload" });
   }
 
-  const { bookingReference, emailOrPhone } = body || {};
+  const { bookingReference, emailOrPhone, honeypot = "", website_hp = "" } = body || {};
+
+  if (honeypot || website_hp) {
+    return res.status(400).json({ verified: false, error: "Invalid verification request" });
+  }
+
+  // Rate limit booking verification lookups (max 10 per IP in 10 minutes)
+  const rateCheck = await checkRateLimit(req, {
+    endpoint: "reviews-verify",
+    maxRequests: 10,
+    windowMinutes: 10,
+  });
+  if (!rateCheck.allowed) {
+    res.setHeader("Retry-After", String(rateCheck.retryAfterSeconds));
+    return res.status(429).json({
+      verified: false,
+      error: "Too many verification attempts. Please wait 10 minutes and try again.",
+    });
+  }
 
   if (!bookingReference || typeof bookingReference !== "string") {
     return res.status(400).json({ error: "Booking reference or reservation number is required" });

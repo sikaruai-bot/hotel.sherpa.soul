@@ -1,5 +1,6 @@
 import { sql } from "./_db.js";
 import { parseJsonBody } from "./_auth.js";
+import { checkRateLimit, getClientIp, verifyCaptchaToken } from "./_rateLimit.js";
 
 function anonymizeName(name) {
   if (!name || typeof name !== "string") return "Verified Guest";
@@ -54,12 +55,40 @@ export default async function handler(req, res) {
     aiAuditTrail = null,
     consentConfirmed = false,
     honeypot = "", // Bot trap
+    website_hp = "", // Alternate honeypot field
+    formRenderedAt = null,
+    captchaToken = null,
   } = body || {};
 
-  // Honeypot check
-  if (honeypot) {
-    // Silently return success to mislead spambots
-    return res.status(200).json({ success: true, message: "Review received." });
+  // 1. Honeypot & fast-submit bot trap
+  const isTooFast =
+    typeof formRenderedAt === "number" &&
+    formRenderedAt > 0 &&
+    Date.now() - formRenderedAt < 1500;
+  if (honeypot || website_hp || isTooFast) {
+    // Signal botFiltered so client never dispatches GA4 review_submit
+    return res.status(200).json({ success: false, botFiltered: true, message: "Review received." });
+  }
+
+  // 2. Per-IP Rate Limit: max 3 submissions per 10 minutes
+  const rateCheck = await checkRateLimit(req, {
+    endpoint: "reviews-submit",
+    maxRequests: 3,
+    windowMinutes: 10,
+  });
+  if (!rateCheck.allowed) {
+    res.setHeader("Retry-After", String(rateCheck.retryAfterSeconds));
+    return res.status(429).json({
+      error: "Too many review submissions from this IP. Please wait 10 minutes and try again.",
+    });
+  }
+
+  // 3. Turnstile / reCAPTCHA verification (enforced when secret env key is configured)
+  const captchaCheck = await verifyCaptchaToken(captchaToken, getClientIp(req));
+  if (captchaCheck.enabled && !captchaCheck.valid) {
+    return res.status(403).json({
+      error: "Human verification failed. Please complete the security check and try again.",
+    });
   }
 
   // Mandatory rating check
