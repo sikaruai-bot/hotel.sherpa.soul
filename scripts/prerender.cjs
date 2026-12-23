@@ -148,8 +148,9 @@ function getBookingPageContent(roomTitle, roomId) {
     {
       id: 1,
       title: "Budget Family Room",
-      price: 20,
-      priceNpr: "2,700",
+      originalPrice: 20,
+      price: 18,
+      priceNpr: "2,673",
       bed: "1 King Bed + 1 Single Bed",
       guests: 4,
       desc: "Features 1 King Bed + 1 Single Bed, en-suite bathroom, 24/7 hot shower, free Wi-Fi, and shared kitchen privileges.",
@@ -158,8 +159,9 @@ function getBookingPageContent(roomTitle, roomId) {
     {
       id: 2,
       title: "Deluxe Room (AC)",
-      price: 20,
-      priceNpr: "2,700",
+      originalPrice: 20,
+      price: 18,
+      priceNpr: "2,673",
       bed: "1 King Bed • Air Conditioned",
       guests: 3,
       desc: "Air-conditioned boutique room with king bed, sofa seating, private modern bathroom, fast Wi-Fi, and peaceful atmosphere.",
@@ -168,8 +170,9 @@ function getBookingPageContent(roomTitle, roomId) {
     {
       id: 3,
       title: "Family Room (AC)",
-      price: 30,
-      priceNpr: "4,000",
+      originalPrice: 30,
+      price: 27,
+      priceNpr: "4,010",
       bed: "King + Single • Air Conditioned",
       guests: 4,
       desc: "Spacious family suite with King + Single bed, full air conditioning, private modern washroom, and city views.",
@@ -187,7 +190,10 @@ function getBookingPageContent(roomTitle, roomId) {
           <div class="absolute top-3 left-3 bg-[#c2410c] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow">10% DIRECT OFF</div>
           ${isSelected ? '<div class="absolute top-3 right-3 bg-emerald-700 text-white px-2.5 py-1 rounded-full shadow-lg text-xs font-bold flex items-center gap-1">✓ Selected</div>' : '<div class="absolute top-3 right-3 bg-black/60 text-white px-2 py-1 rounded-full text-[11px] font-medium">Click to select</div>'}
           <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-xs">
-            <span class="font-bold text-amber-400 text-sm sm:text-base">$${r.price} USD</span>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-gray-400 line-through text-[11px]">$${r.originalPrice}</span>
+              <span class="font-bold text-amber-400 text-sm sm:text-base">$${r.price} USD</span>
+            </div>
             <span class="text-amber-200 font-semibold">~NPR ${r.priceNpr} / night</span>
           </div>
         </div>
@@ -259,7 +265,7 @@ function getBookingPageContent(roomTitle, roomId) {
           <div class="border-b border-slate-100 pb-5 mb-6 text-left">
             <span class="inline-block bg-[#01366E]/10 text-[#01366E] font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full border border-[#01366E]/20 mb-1.5">Step 2 of 2: Guest Details</span>
             <h2 class="text-2xl font-bold text-slate-900">Reservation for: <span class="text-[#c2410c]">${selectedRoom.title}</span></h2>
-            <p class="text-sm text-slate-500 mt-1">Direct booking receives automatic 10% discount off standard rates ($${selectedRoom.price} USD / ~NPR ${selectedRoom.priceNpr})</p>
+            <p class="text-sm text-slate-500 mt-1">Direct booking receives 10% off standard $${selectedRoom.originalPrice} rate — <strong class="text-emerald-700">$${selectedRoom.price} USD / ~NPR ${selectedRoom.priceNpr}</strong> per night</p>
           </div>
           <form class="space-y-6">
             <input type="text" name="website_hp" style="display:none !important;" tabindex="-1" autocomplete="off" />
@@ -1247,7 +1253,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/triple.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Budget Family Room ($20 / ~NPR 2,700)', 1)
+    content: getBookingPageContent('Budget Family Room ($18 / ~NPR 2,673)', 1)
   },
   {
     path: '/room/deluxe-room',
@@ -1258,7 +1264,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/deluxeRoom_ai.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Deluxe Room (AC) ($20 / ~NPR 2,700)', 2)
+    content: getBookingPageContent('Deluxe Room (AC) ($18 / ~NPR 2,673)', 2)
   },
   {
     path: '/room/family-room',
@@ -1269,7 +1275,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/doubleBed.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Family Room (AC) ($30 / ~NPR 4,000)', 3)
+    content: getBookingPageContent('Family Room (AC) ($27 / ~NPR 4,010)', 3)
   },
   {
     path: '/book/budget-family-room',
@@ -1280,7 +1286,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/triple.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Budget Family Room ($20 / ~NPR 2,700)', 1)
+    content: getBookingPageContent('Book Budget Family Room ($18 / ~NPR 2,673)', 1)
   },
   {
     path: '/book/deluxe-room',
@@ -1291,7 +1297,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/singleBedWithSofa.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Deluxe Room (AC) ($20 / ~NPR 2,700)', 2)
+    content: getBookingPageContent('Book Deluxe Room (AC) ($18 / ~NPR 2,673)', 2)
   },
   {
     path: '/book/family-room',
@@ -1303,7 +1309,7 @@ const ROUTES = [
     <link rel="preload" as="image" href="/changes_photo/doubleBed-mobile.webp" type="image/webp" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" as="image" href="/changes_photo/doubleBed.webp" type="image/webp" media="(min-width: 769px)" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Family Room (AC) ($30 / ~NPR 4,000)', 3)
+    content: getBookingPageContent('Book Family Room (AC) ($27 / ~NPR 4,010)', 3)
   },
   {
     path: '/gallery',
