@@ -822,7 +822,7 @@ trackMetaEvent("Purchase", {
                             <option value="">{t("bookNowPage.selectRoomType", "Select Room Type")}</option>
                             {roomOptions.map((room, idx) => (
                               <option key={idx} value={room.label}>
-                                {room.title} - ${room.originalPrice} USD (~NPR {room.originalPriceNpr ? Number(room.originalPriceNpr).toLocaleString() : "4,000"})
+                                {room.title} - ${room.price} USD (~{formatNpr(room.price)})
                               </option>
                             ))}
                           </select>
