@@ -111,7 +111,7 @@ export default function Navbar() {
         <div className="bg-gradient-to-r from-[#01366E] via-[#0A2540] to-[#01366E] text-white py-1.5 px-3 sm:px-6 border-b border-amber-400/20">
           <div className="max-w-7xl mx-auto flex items-center justify-between text-xs sm:text-sm">
             <div className="flex items-center gap-2 mx-auto sm:mx-0 text-center sm:text-left">
-              <span className="bg-[#FB6C01] text-white font-black text-[10px] sm:text-xs px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
+              <span className="bg-[#c2410c] text-white font-black text-[10px] sm:text-xs px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
                 {t("nav.ribbonBadge", "10% OFF")}
               </span>
               <span className="font-medium text-slate-100 text-xs sm:text-sm">
@@ -215,7 +215,7 @@ export default function Navbar() {
           {/* Mobile Menu 10% Discount Banner */}
           <div className="mx-4 mt-4 p-4 rounded-2xl bg-gradient-to-r from-[#01366E] to-[#0A2540] text-white border border-amber-400/40 shadow-lg">
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="bg-[#FB6C01] text-white font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+              <span className="bg-[#c2410c] text-white font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                 {t("nav.ribbonBadge", "10% OFF")}
               </span>
               <span className="font-bold text-sm text-amber-300">{t("nav.mobileSpecial", "Direct Booking Special")}</span>

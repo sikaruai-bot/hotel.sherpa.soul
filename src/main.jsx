@@ -1,7 +1,7 @@
 import { startTransition } from "react";
 import { hydrateRoot, createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App.jsx";
+import App, { preloadRoute } from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import "./i18n.js";
 
@@ -58,6 +58,18 @@ if (rootElement) {
         } else {
           await new Promise((resolve) => setTimeout(resolve, 0));
         }
+        try {
+          await preloadRoute(window.location.pathname);
+        } catch (e) {}
+      } else if (evt) {
+        // Non-tap pointer/keyboard/scroll interaction: hydrate immediately so links/CTAs attach
+        // before an upcoming click while warming the active route chunk in parallel.
+        preloadRoute(window.location.pathname).catch(() => {});
+      } else {
+        // Idle timer path: ensure active route chunk is resolved before hydrateRoot
+        try {
+          await preloadRoute(window.location.pathname);
+        } catch (e) {}
       }
       runHydration();
     };
@@ -77,21 +89,26 @@ if (rootElement) {
       window.addEventListener("scroll", onScrollFallback, { passive: true });
     }
 
-    // Idle hydration ~1500-2500 ms after load so React is ready before typical user taps
+    // Idle hydration ~1850-2200 ms after load; prewarm route chunk at 1650 ms (after FCP/CSS settle)
     if (typeof window !== "undefined") {
+      const prewarmRoute = () => {
+        preloadRoute(window.location.pathname).catch(() => {});
+      };
       const scheduleIdle = () => {
         if ("requestIdleCallback" in window) {
-          window.requestIdleCallback(() => triggerHydration(), { timeout: 1000 });
+          window.requestIdleCallback(() => triggerHydration(), { timeout: 350 });
         } else {
-          setTimeout(() => triggerHydration(), 500);
+          setTimeout(() => triggerHydration(), 250);
         }
       };
 
       if (document.readyState === "complete") {
-        setTimeout(scheduleIdle, 1500);
+        setTimeout(prewarmRoute, 1650);
+        setTimeout(scheduleIdle, 1850);
       } else {
         window.addEventListener("load", () => {
-          setTimeout(scheduleIdle, 1500);
+          setTimeout(prewarmRoute, 1650);
+          setTimeout(scheduleIdle, 1850);
         }, { once: true });
       }
     }

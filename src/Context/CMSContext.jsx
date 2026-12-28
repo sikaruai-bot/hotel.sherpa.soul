@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { rooms as initialRooms } from "../Components/HelperComponents/RoomsData";
 import { HOTEL_PRESET_PHOTOS } from "../Components/CMS/presetPhotos";
 
@@ -345,52 +345,52 @@ export function CMSProvider({ children }) {
           // Sanitize rooms to ensure categories have valid images and category slug IDs
           const sanitizedRooms = Array.isArray(parsed.rooms) && parsed.rooms.length > 0
             ? parsed.rooms.slice(0, 3).map((r, idx) => {
-                const cleanedImg = Array.isArray(r.image)
-                  ? r.image.map((i) => typeof i === "string" && !i.startsWith("data:") ? i.replace(/\.jpeg$/i, ".webp") : i)
-                  : typeof r.image === "string" && !r.image.startsWith("data:")
+              const cleanedImg = Array.isArray(r.image)
+                ? r.image.map((i) => typeof i === "string" && !i.startsWith("data:") ? i.replace(/\.jpeg$/i, ".webp") : i)
+                : typeof r.image === "string" && !r.image.startsWith("data:")
                   ? r.image.replace(/\.jpeg$/i, ".webp")
                   : r.image;
 
-                const idStr = String(r.id || r.slug || r.name || r.type || "").toLowerCase();
-                const numStr = String(r.roomNumber || "");
-                const catSlug =
-                  idStr.includes("budget") || numStr === "203" || numStr === "303" || numStr === "101"
-                    ? "budget-family-room"
-                    : idStr.includes("deluxe") || numStr === "201" || numStr === "301"
+              const idStr = String(r.id || r.slug || r.name || r.type || "").toLowerCase();
+              const numStr = String(r.roomNumber || "");
+              const catSlug =
+                idStr.includes("budget") || numStr === "203" || numStr === "303" || numStr === "101"
+                  ? "budget-family-room"
+                  : idStr.includes("deluxe") || numStr === "201" || numStr === "301"
                     ? "deluxe-room"
                     : (idStr.includes("family") && !idStr.includes("budget")) || numStr === "202" || numStr === "302"
-                    ? "family-room"
-                    : idx === 0
-                    ? "budget-family-room"
-                    : idx === 1
-                    ? "deluxe-room"
-                    : "family-room";
-                const catRoomNum = catSlug === "budget-family-room" ? "203" : catSlug === "deluxe-room" ? "201" : "302";
-                const enforcedPrice = r.price;
+                      ? "family-room"
+                      : idx === 0
+                        ? "budget-family-room"
+                        : idx === 1
+                          ? "deluxe-room"
+                          : "family-room";
+              const catRoomNum = catSlug === "budget-family-room" ? "203" : catSlug === "deluxe-room" ? "201" : "302";
+              const enforcedPrice = r.price;
 
-                return {
-                  ...r,
-                  id: catSlug,
-                  slug: catSlug,
-                  roomNumber: catRoomNum,
-                  image: cleanedImg,
-                  Noroom: 2,
-                  price: enforcedPrice,
-                };
-              })
+              return {
+                ...r,
+                id: catSlug,
+                slug: catSlug,
+                roomNumber: catRoomNum,
+                image: cleanedImg,
+                Noroom: 2,
+                price: enforcedPrice,
+              };
+            })
             : DEFAULT_CMS_DATA.rooms;
 
           const rawLib = Array.isArray(parsed.media?.library) && parsed.media.library.length > 0
             ? parsed.media.library.filter((p) => {
-                const pth = p.path || "";
-                return (
-                  !pth.includes("washRoom") &&
-                  !pth.includes("storeRoom") &&
-                  !pth.includes("doubleBedRoom") &&
-                  !pth.includes("balkani") &&
-                  !pth.includes("viewSeen")
-                );
-              })
+              const pth = p.path || "";
+              return (
+                !pth.includes("washRoom") &&
+                !pth.includes("storeRoom") &&
+                !pth.includes("doubleBedRoom") &&
+                !pth.includes("balkani") &&
+                !pth.includes("viewSeen")
+              );
+            })
             : HOTEL_PRESET_PHOTOS;
 
           return {
@@ -458,8 +458,10 @@ export function CMSProvider({ children }) {
   const [conflict, setConflict] = useState(null);
   const [lastSaved, setLastSaved] = useState(null);
 
-  const fetchServerCMS = useCallback(async () => {
-    setIsLoadingServer(true);
+  const fetchServerCMS = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setIsLoadingServer(true);
+    }
     try {
       const res = await fetch("/api/cms", {
         method: "GET",
@@ -480,7 +482,9 @@ export function CMSProvider({ children }) {
           } catch {
             // Ignore quota errors
           }
-          setIsLoadingServer(false);
+          if (!silent) {
+            setIsLoadingServer(false);
+          }
           return { success: true, data: serverData };
         }
       } else if (res.status === 401 || res.status === 403) {
@@ -494,16 +498,19 @@ export function CMSProvider({ children }) {
       console.warn("Server CMS fetch failed, operating in offline/fallback mode:", err);
       setSaveError("Offline or server unreachable");
     } finally {
-      setIsLoadingServer(false);
+      if (!silent) {
+        setIsLoadingServer(false);
+      }
     }
     return { success: false };
   }, []);
 
   // Deferred server load — render children immediately with localStorage/default data first,
-  // then silently update with server data after first paint to avoid blocking LCP.
+  // then silently update with server data well after hydration to avoid blocking main thread.
   useEffect(() => {
+    const isCmsAdmin = typeof window !== "undefined" && window.location.pathname.startsWith("/cms");
     const run = () => {
-      fetchServerCMS().then((result) => {
+      fetchServerCMS({ silent: !isCmsAdmin }).then((result) => {
         if (!result?.success) {
           try {
             const stored = localStorage.getItem(CMS_STORAGE_KEY);
@@ -519,60 +526,26 @@ export function CMSProvider({ children }) {
       });
     };
 
-    // Defer fetch until after scroll/interaction settles so hero renders and taps respond without long tasks
-    let scrollFallbackTimer;
-    let delayTimer;
-    let triggered = false;
-    const trigger = () => {
-      if (triggered) return;
-      triggered = true;
-      cleanup();
-      delayTimer = setTimeout(run, 350);
-    };
-    const onScrollFallback = () => {
-      clearTimeout(scrollFallbackTimer);
-      scrollFallbackTimer = setTimeout(trigger, 150);
-    };
-    const cleanup = () => {
-      clearTimeout(scrollFallbackTimer);
-      if (typeof window !== "undefined") {
-        window.removeEventListener("scrollend", trigger);
-        window.removeEventListener("scroll", onScrollFallback);
-        window.removeEventListener("touchstart", trigger);
-        window.removeEventListener("mousemove", trigger);
-      }
-    };
-
-    const isCmsAdmin = typeof window !== "undefined" && window.location.pathname.startsWith("/cms");
     if (isCmsAdmin) {
       run();
       return;
     }
 
-    if (typeof window !== "undefined") {
-      if ("onscrollend" in window) {
-        window.addEventListener("scrollend", trigger, { passive: true, once: true });
+    let idleId;
+    const scheduleFetch = () => {
+      if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(run, { timeout: 2000 });
       } else {
-        window.addEventListener("scroll", onScrollFallback, { passive: true });
+        run();
       }
-      window.addEventListener("touchstart", trigger, { passive: true, once: true });
-      window.addEventListener("mousemove", trigger, { passive: true, once: true });
-    }
+    };
 
-    let id;
-    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
-      id = window.requestIdleCallback(trigger, { timeout: 15000 });
-    } else {
-      id = setTimeout(trigger, 15000);
-    }
+    const delayTimer = setTimeout(scheduleFetch, 4500);
 
     return () => {
-      cleanup();
       clearTimeout(delayTimer);
-      if (typeof window !== "undefined" && window.cancelIdleCallback) {
-        window.cancelIdleCallback(id);
-      } else {
-        clearTimeout(id);
+      if (idleId && typeof window !== "undefined" && window.cancelIdleCallback) {
+        window.cancelIdleCallback(idleId);
       }
     };
   }, [fetchServerCMS]);
@@ -966,48 +939,61 @@ export function CMSProvider({ children }) {
     return { success: true, message: "CMS has been reset to factory defaults." };
   };
 
+  const contextValue = useMemo(
+    () => ({
+      data,
+      seo: data.seo,
+      content: data.content,
+      media: data.media,
+      hotelLibrary: data.media?.library || HOTEL_PRESET_PHOTOS,
+      sitePhotos: data.sitePhotos || DEFAULT_CMS_DATA.sitePhotos,
+      rooms: data.rooms,
+      channels: data.channels || DEFAULT_CMS_DATA.channels,
+      lastSaved,
+      isAuthenticated,
+      loginAdmin,
+      logoutAdmin,
+      updateAdminPassword,
+      updateAdmin2FA,
+      updateSEO,
+      updatePageSEO,
+      updateContent,
+      updateGallery,
+      updateLibrary,
+      deleteFromLibrary,
+      addToLibrary,
+      updateSitePhotos,
+      updateRooms,
+      updateChannels,
+      updateChannel,
+      exportConfigJSON,
+      importConfigJSON,
+      resetToDefaults,
+      serverUpdatedAt,
+      isLoadingServer,
+      isSaving,
+      saveError,
+      conflict,
+      enqueueSave,
+      fetchServerCMS,
+      registerUploadRef,
+      resolveConflict,
+    }),
+    [
+      data,
+      lastSaved,
+      isAuthenticated,
+      serverUpdatedAt,
+      isLoadingServer,
+      isSaving,
+      saveError,
+      conflict,
+      fetchServerCMS,
+    ]
+  );
+
   return (
-    <CMSContext.Provider
-      value={{
-        data,
-        seo: data.seo,
-        content: data.content,
-        media: data.media,
-        hotelLibrary: data.media?.library || HOTEL_PRESET_PHOTOS,
-        sitePhotos: data.sitePhotos || DEFAULT_CMS_DATA.sitePhotos,
-        rooms: data.rooms,
-        channels: data.channels || DEFAULT_CMS_DATA.channels,
-        lastSaved,
-        isAuthenticated,
-        loginAdmin,
-        logoutAdmin,
-        updateAdminPassword,
-        updateAdmin2FA,
-        updateSEO,
-        updatePageSEO,
-        updateContent,
-        updateGallery,
-        updateLibrary,
-        deleteFromLibrary,
-        addToLibrary,
-        updateSitePhotos,
-        updateRooms,
-        updateChannels,
-        updateChannel,
-        exportConfigJSON,
-        importConfigJSON,
-        resetToDefaults,
-        serverUpdatedAt,
-        isLoadingServer,
-        isSaving,
-        saveError,
-        conflict,
-        enqueueSave,
-        fetchServerCMS,
-        registerUploadRef,
-        resolveConflict,
-      }}
-    >
+    <CMSContext.Provider value={contextValue}>
       {children}
     </CMSContext.Provider>
   );

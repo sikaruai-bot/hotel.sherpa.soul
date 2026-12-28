@@ -113,7 +113,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer style={{ backgroundColor: "#0f172a" }} className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white font-sans relative overflow-hidden">
+    <footer style={{ backgroundColor: "#0f172a" }} className="cv-auto-md bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white font-sans relative overflow-hidden">
       {isBookingModalOpen && (
         <Suspense fallback={null}>
           <BookingModal

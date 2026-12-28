@@ -84,11 +84,9 @@ export default function HomeIntro() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [slidesReady, setSlidesReady] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
     const timer = setTimeout(() => {
       setSlidesReady(true);
     }, 12000);
