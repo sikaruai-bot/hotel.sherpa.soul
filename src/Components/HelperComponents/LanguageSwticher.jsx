@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, startTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { loadLanguage } from "../../i18n";
 
@@ -45,10 +45,12 @@ export default function LanguageSwitcher() {
   ];
 
   const selectLanguage = async (langCode) => {
+    setIsOpen(false);
     // Lazy-load the locale bundle before switching so translations are ready
     await loadLanguage(langCode);
-    i18n.changeLanguage(langCode);
-    setIsOpen(false);
+    startTransition(() => {
+      i18n.changeLanguage(langCode);
+    });
   };
 
   const currentLanguage =
