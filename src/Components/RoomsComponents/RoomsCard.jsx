@@ -405,7 +405,7 @@ const RoomsCard = () => {
                       {t("roomsCard.directOff", "10% Direct OFF")}
                     </span>
                   </div>
-                  <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  <span className="text-xs font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                     ~{formatNpr(room.price * 0.9)}
                   </span>
                 </div>
