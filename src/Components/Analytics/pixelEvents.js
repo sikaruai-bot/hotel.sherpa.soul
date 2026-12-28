@@ -194,11 +194,25 @@ export const trackEvent = (eventName, parameters = {}) => {
   });
 
   // 3. Google Analytics 4 (gtag.js) direct dispatch
-  if (typeof window.__hssLoadGA4 === "function") {
-    window.__hssLoadGA4();
-  }
   if (typeof window.gtag === "function") {
     window.gtag("event", gaEventName, enrichedParams);
+  }
+};
+
+export const scheduleAfterInteraction = (callback) => {
+  if (typeof callback !== "function") return;
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(() => {
+      if (typeof queueMicrotask === "function") {
+        queueMicrotask(callback);
+      } else {
+        callback();
+      }
+    });
+  } else if (typeof queueMicrotask === "function") {
+    queueMicrotask(callback);
+  } else {
+    callback();
   }
 };
 
@@ -270,9 +284,6 @@ export const trackBookingCompleted = ({
   });
 
   // 2. Direct GA4 gtag dispatch
-  if (typeof window.__hssLoadGA4 === "function") {
-    window.__hssLoadGA4();
-  }
   if (typeof window.gtag === "function") {
     window.gtag("event", "booking_completed", bookingParams);
     // Also dispatch standard purchase for GA4 monetization reports & DebugView
@@ -376,6 +387,7 @@ export const trackWhatsAppClick = (entryPoint = "direct", extra = {}) => {
     entry_point: entryPoint,
     click_url: clickUrl,
     cta_text: extra.cta_text || "WhatsApp",
+    transport_type: "beacon",
     ...(isDebugMode() ? { debug_mode: true } : {}),
     ...extra,
   };
@@ -401,6 +413,7 @@ export const trackPhoneCallClick = (entryPoint = "direct", extra = {}) => {
     entry_point: entryPoint,
     phone_number: phoneNumber,
     cta_text: extra.cta_text || phoneNumber,
+    transport_type: "beacon",
     ...(isDebugMode() ? { debug_mode: true } : {}),
     ...extra,
   };
@@ -428,6 +441,7 @@ export const trackEmailClick = (entryPoint = "direct", extra = {}) => {
     entry_point: entryPoint,
     email,
     cta_text: extra.cta_text || email,
+    transport_type: "beacon",
     ...(isDebugMode() ? { debug_mode: true } : {}),
     ...extra,
   };

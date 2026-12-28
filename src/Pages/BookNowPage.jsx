@@ -16,7 +16,7 @@ import {
   FileText,
   Sparkles,
 } from "lucide-react";
-import { trackMetaEvent, trackBookingCompleted, initializeMetaPixel, trackBookingClick } from "../Components/Analytics/pixelEvents";
+import { trackMetaEvent, trackBookingCompleted, initializeMetaPixel, trackBookingClick, scheduleAfterInteraction } from "../Components/Analytics/pixelEvents";
 import api from "../Components/Utils/api";
 import { sendEmailNotification } from "../Components/Utils/emailService";
 import { useCMS } from "../Context/CMSContext";
@@ -208,18 +208,20 @@ export default function BookNowPage() {
   const estimatedTotalUsd = selectedRoomObj ? estimatedNights * selectedRoomObj.price * (Number(formData.numberOfRooms) || 1) : 0;
 
   const handleSelectRoom = (room) => {
-    trackBookingClick("book_now_room_card", {
-      room_type: room.label,
-      price: room.price,
-      source_page: "/book-now",
-      cta_text: "Select This Room",
-    });
     setMaxGuests(room.maxGuests);
     setFormData((prev) => ({
       ...prev,
       roomType: room.label,
       numberOfPeople: Math.min(prev.numberOfPeople || 2, room.maxGuests),
     }));
+    scheduleAfterInteraction(() => {
+      trackBookingClick("book_now_room_card", {
+        room_type: room.label,
+        price: room.price,
+        source_page: "/book-now",
+        cta_text: "Select This Room",
+      });
+    });
   };
 
   const handleChange = (e) => {

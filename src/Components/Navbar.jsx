@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { trackMetaEvent, trackBookingClick } from "./Analytics/pixelEvents";
+import { trackMetaEvent, trackBookingClick, scheduleAfterInteraction } from "./Analytics/pixelEvents";
 import LanguageSwitcher from "./HelperComponents/LanguageSwticher";
 import hotelLogo from "../assets/logo2.webp";
 
@@ -59,13 +59,15 @@ export default function Navbar() {
   }, [isMobileMenuOpen]);
 
   const handleBookingClick = () => {
-    trackBookingClick("navigation_bar", {
-      cta_location: "navbar",
-      cta_text: "Book Your Stay",
-      source_page: currentPath,
-    });
     setIsBookingModalOpen(true);
     setIsMobileMenuOpen(false);
+    scheduleAfterInteraction(() => {
+      trackBookingClick("navigation_bar", {
+        cta_location: "navbar",
+        cta_text: "Book Your Stay",
+        source_page: currentPath,
+      });
+    });
   };
 
   const NavLink = ({ item, mobile = false, onClick }) => {

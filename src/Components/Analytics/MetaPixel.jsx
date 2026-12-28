@@ -178,6 +178,7 @@ export default function MetaPixel() {
           email: rawEmail,
           click_url: resolvedHref,
           page_path: window.location.pathname || "/",
+          transport_type: "beacon",
         });
       } else if (
         resolvedHref.includes("wa.me/") ||
@@ -187,6 +188,7 @@ export default function MetaPixel() {
         trackWhatsAppClick("link_click", {
           click_url: resolvedHref,
           page_path: window.location.pathname || "/",
+          transport_type: "beacon",
         });
       } else if (lowerRawHref.startsWith("tel:")) {
         const rawPhone = rawAttrHref.replace(/^tel:/i, "").trim();
@@ -194,6 +196,7 @@ export default function MetaPixel() {
           phone_number: rawPhone,
           click_url: resolvedHref,
           page_path: window.location.pathname || "/",
+          transport_type: "beacon",
         });
       }
     };
