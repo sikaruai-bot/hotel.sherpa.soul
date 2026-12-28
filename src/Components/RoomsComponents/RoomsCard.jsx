@@ -88,18 +88,13 @@ const RoomsCard = () => {
 
   useEffect(() => {
     fetchRooms();
+
+    const handleFocus = () => {
+      fetchRooms();
+    };
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
   }, [cmsRooms]);
-
-  // Auto-reload every 30 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (!loading) {
-        fetchRooms();
-      }
-    }, 30000); // 30 seconds
-
-    return () => clearInterval(interval);
-  }, [loading]);
 
   // Pagination logic
   const indexOfLastRoom = currentPage * roomsPerPage;
