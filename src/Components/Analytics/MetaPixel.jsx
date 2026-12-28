@@ -111,9 +111,9 @@ export default function MetaPixel() {
       document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${ga4Id}"]`);
 
     if (!existingScript) {
-      const events = ["touchstart", "pointerdown", "mousedown", "mousemove", "scroll", "wheel", "keydown", "click"];
+      let timerId;
+      let idleId;
       const loadGtagScript = () => {
-        events.forEach((evt) => window.removeEventListener(evt, loadGtagScript));
         if (
           document.getElementById("ga4-gtag-script") ||
           document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${ga4Id}"]`)
@@ -123,6 +123,7 @@ export default function MetaPixel() {
         const script = document.createElement("script");
         script.id = "ga4-gtag-script";
         script.async = true;
+        script.fetchPriority = "low";
         script.src = `https://www.googletagmanager.com/gtag/js?id=${ga4Id}`;
         document.head.appendChild(script);
 
@@ -130,11 +131,31 @@ export default function MetaPixel() {
         window.gtag("config", ga4Id);
       };
 
-      events.forEach((evt) => {
-        window.addEventListener(evt, loadGtagScript, { once: true, passive: true });
-      });
+      const scheduleIdle = () => {
+        if (typeof window.requestIdleCallback === "function") {
+          idleId = window.requestIdleCallback(loadGtagScript, { timeout: 1000 });
+        } else {
+          loadGtagScript();
+        }
+      };
 
-      setTimeout(loadGtagScript, 15500);
+      const startTimer = () => {
+        timerId = setTimeout(scheduleIdle, 3000);
+      };
+
+      if (document.readyState === "complete") {
+        startTimer();
+      } else {
+        window.addEventListener("load", startTimer, { once: true });
+      }
+
+      return () => {
+        clearTimeout(timerId);
+        window.removeEventListener("load", startTimer);
+        if (idleId && typeof window.cancelIdleCallback === "function") {
+          window.cancelIdleCallback(idleId);
+        }
+      };
     }
   }, [ga4Id, consent]);
 

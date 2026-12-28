@@ -57,17 +57,6 @@
       (function() {
         var ga4Scheduled = false;
         var ga4Injected = false;
-        var inputEvents = ['touchstart', 'pointerdown', 'mousedown', 'mousemove', 'keydown', 'click'];
-        var scrollTimer = null;
-
-        function yieldAfterPaint(cb, delayMs) {
-          var run = function() { setTimeout(cb, delayMs || 0); };
-          if (typeof requestAnimationFrame === 'function') {
-            requestAnimationFrame(run);
-          } else {
-            run();
-          }
-        }
 
         function injectGA4() {
           if (ga4Injected) return;
@@ -81,32 +70,17 @@
           document.head.appendChild(s);
         }
 
-        function scheduleGA4(immediate) {
+        function scheduleGA4() {
           if (ga4Scheduled) return;
           ga4Scheduled = true;
-          window.__appInteractionTriggered = true;
-          inputEvents.forEach(function(evt) { window.removeEventListener(evt, onInteract); });
-          window.removeEventListener('scrollend', onScrollEnd);
-          window.removeEventListener('scroll', onScrollFallback);
-          yieldAfterPaint(injectGA4, immediate ? 0 : 80);
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(injectGA4, { timeout: 1000 });
+          } else {
+            setTimeout(injectGA4, 0);
+          }
         }
 
-        function onInteract() { scheduleGA4(false); }
-        function onScrollEnd() { scheduleGA4(false); }
-        function onScrollFallback() {
-          clearTimeout(scrollTimer);
-          scrollTimer = setTimeout(onScrollEnd, 120);
-        }
-
-        window.__hssLoadGA4 = function() { scheduleGA4(true); };
-        inputEvents.forEach(function(evt) { window.addEventListener(evt, onInteract, { once: true, passive: true }); });
-        if ('onscrollend' in window) {
-          window.addEventListener('scrollend', onScrollEnd, { once: true, passive: true });
-        } else {
-          window.addEventListener('scroll', onScrollFallback, { passive: true });
-        }
-
-        var triggerIdle = function() { setTimeout(function() { scheduleGA4(false); }, 15500); };
+        var triggerIdle = function() { setTimeout(scheduleGA4, 3000); };
         if (document.readyState === 'complete') {
           triggerIdle();
         } else {
@@ -132,14 +106,17 @@
       function schedulePixel() {
         if (f._fbqScheduled) return;
         f._fbqScheduled = true;
-        setTimeout(loadPixel, 900);
+        if ('requestIdleCallback' in f) {
+          f.requestIdleCallback(loadPixel, { timeout: 1000 });
+        } else {
+          setTimeout(loadPixel, 0);
+        }
       }
-      setTimeout(loadPixel, 16000);
-      ['touchstart', 'mousemove', 'keydown', 'click'].forEach(function(evt) {
-        window.addEventListener(evt, schedulePixel, { once: true, passive: true });
-      });
-      if ('onscrollend' in window) {
-        window.addEventListener('scrollend', schedulePixel, { once: true, passive: true });
+      var triggerPixelIdle = function() { setTimeout(schedulePixel, 3500); };
+      if (b.readyState === 'complete') {
+        triggerPixelIdle();
+      } else {
+        f.addEventListener('load', triggerPixelIdle, { once: true });
       }
       }(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
