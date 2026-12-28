@@ -67,7 +67,7 @@ export default async function handler(req, res) {
   // Set CORS and Cache-Control headers
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300");
 
   const now = Date.now();
 

@@ -44,6 +44,7 @@ export default function ReviewsPage() {
     totalReviews: null,
     directCount: 0,
     googleCount: 0,
+    googleMapsUri: "https://www.google.com/maps?cid=9165690628119251158",
   });
   const [selectedRating, setSelectedRating] = useState("all");
   const [selectedRoom, setSelectedRoom] = useState("all");
@@ -63,6 +64,7 @@ export default function ReviewsPage() {
             totalReviews: res.data.userRatingCount || (res.data.reviews || []).length || 0,
             directCount: res.data.directReviewsCount || 0,
             googleCount: res.data.googleReviewsCount || 0,
+            googleMapsUri: res.data.googleMapsUri || "https://www.google.com/maps?cid=9165690628119251158",
           });
         }
       } catch (err) {
@@ -308,15 +310,16 @@ export default function ReviewsPage() {
                           ))}
                         </div>
 
-                        {r.isLiveGoogleReview || r.source === "google_places_api" ? (
+                        {r.isLiveGoogleReview === true || r.source === "google_places_api" ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
                             Google review
                           </span>
-                        ) : r.isVerifiedStay ? (
+                        ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Verified Stay
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                            {r.isVerifiedStay ? "Verified Stay" : "Guest review"}
                           </span>
-                        ) : null}
+                        )}
                       </div>
 
                       {/* Review Text */}
@@ -404,6 +407,19 @@ export default function ReviewsPage() {
                   </article>
                 );
               })}
+            </div>
+          )}
+
+          {filteredReviews.some((r) => r.isLiveGoogleReview === true || r.source === "google_places_api") && (
+            <div className="mt-4 flex justify-end">
+              <a
+                href={stats.googleMapsUri}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-slate-500 hover:text-slate-700 underline underline-offset-2"
+              >
+                Powered by Google Maps
+              </a>
             </div>
           )}
         </section>

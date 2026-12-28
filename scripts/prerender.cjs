@@ -774,7 +774,6 @@ const ROUTES = [
                   <div class="flex items-center gap-1 text-amber-400 text-lg" aria-label="3.7 out of 5 stars">★★★★☆</div>
                 </div>
                 <p class="text-sm font-semibold text-slate-700">3 Google reviews</p>
-                <p class="text-xs text-slate-500 mt-1">Powered by Google Maps</p>
                 <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-[#c2410c] bg-gradient-to-r from-[#FB6C01] to-amber-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2" style="background-color: #c2410c;">
                     <span>Review us on Google</span>
@@ -2034,7 +2033,6 @@ const ROUTES = [
               <span class="text-amber-400 text-lg" aria-label="3.7 out of 5 stars">★★★★☆</span>
             </div>
             <p class="text-sm font-semibold text-slate-700">3 Google reviews</p>
-            <p class="text-xs text-slate-500 mt-1">Powered by Google Maps</p>
             <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-[#01366E] text-white font-bold text-xs sm:text-sm">
                 See our reviews on Google
