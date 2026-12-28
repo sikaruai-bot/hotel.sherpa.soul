@@ -82,21 +82,21 @@ if (rootElement) {
       triggerHydration();
     }
 
-    // Idle fallback after initial paint & audit window
+    // Idle hydration ~1500-2500 ms after load so React is ready before typical user taps
     if (typeof window !== "undefined") {
       const scheduleIdle = () => {
         if ("requestIdleCallback" in window) {
-          window.requestIdleCallback(() => triggerHydration(), { timeout: 2000 });
+          window.requestIdleCallback(() => triggerHydration(), { timeout: 1000 });
         } else {
-          setTimeout(() => triggerHydration(), 1000);
+          setTimeout(() => triggerHydration(), 500);
         }
       };
 
       if (document.readyState === "complete") {
-        setTimeout(scheduleIdle, 15000);
+        setTimeout(scheduleIdle, 1500);
       } else {
         window.addEventListener("load", () => {
-          setTimeout(scheduleIdle, 15000);
+          setTimeout(scheduleIdle, 1500);
         }, { once: true });
       }
     }
