@@ -77,11 +77,6 @@ if (rootElement) {
       window.addEventListener("scroll", onScrollFallback, { passive: true });
     }
 
-    // If interaction bootstrap already captured user activity, hydrate immediately (yielded)
-    if (typeof window !== "undefined" && window.__appInteractionTriggered) {
-      triggerHydration();
-    }
-
     // Idle hydration ~1500-2500 ms after load so React is ready before typical user taps
     if (typeof window !== "undefined") {
       const scheduleIdle = () => {
