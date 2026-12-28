@@ -17,7 +17,7 @@ export default async function handler(req, res) {
         return res.status(404).json({ error: "CMS record not found" });
       }
 
-      res.setHeader("Cache-Control", "public, s-maxage=10, stale-while-revalidate=60");
+      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
       return res.status(200).json({
         data: rows[0].data,
         updatedAt: rows[0].updated_at,
