@@ -23,6 +23,7 @@ import ScrollToTop from "./Components/HelperComponents/ScrollToTop";
 import Layout from "./Components/HelperComponents/Layout";
 import ActionButtons from "./Components/HelperComponents/ActionButtons";
 import MetaPixel from "./Components/Analytics/MetaPixel";
+import { initWebVitals } from "./Components/Analytics/webVitals";
 import CanonicalManager from "./Components/HelperComponents/CanonicalManager";
 // Lazy-load non-critical components to isolate bundles
 const CookieConsent = lazy(() => import("./Components/HelperComponents/CookieConsent"));
@@ -64,6 +65,7 @@ function AppContent() {
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => {
     setMounted(true);
+    initWebVitals();
   }, []);
 
   const location = useLocation();
