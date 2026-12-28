@@ -37,30 +37,6 @@ const FALLBACK_REVIEWS = [
     tags: ["Clean & Spotless", "Quiet & Peaceful", "Shared Kitchen Access"],
     googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
   },
-  {
-    id: "g-review-3",
-    authorName: "David M. (UK)",
-    authorPhoto: null,
-    rating: 5,
-    relativeTime: "1 month ago",
-    text: "Clean, quiet hotel tucked in an alley off Bhagawati Marg. Free luggage storage while I was doing the Annapurna Circuit was a lifesaver.",
-    verifiedGoogle: true,
-    isVerifiedStay: true,
-    tags: ["Luggage Storage", "Quiet & Peaceful", "Good Value"],
-    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
-  },
-  {
-    id: "g-review-4",
-    authorName: "Sophie & Liam (Australia)",
-    authorPhoto: null,
-    rating: 5,
-    relativeTime: "2 months ago",
-    text: "Super friendly family running this place. Hot showers had great pressure 24/7 and the high-speed Wi-Fi worked seamlessly on our laptop.",
-    verifiedGoogle: true,
-    isVerifiedStay: true,
-    tags: ["Hot Shower 24/7", "Fast Wi-Fi", "Friendly Staff"],
-    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA",
-  },
 ];
 
 async function fetchFromGooglePlaces(apiKey, placeId) {

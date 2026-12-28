@@ -36,26 +36,6 @@ const DEFAULT_REVIEWS = [
     text: "Peaceful environment, very clean rooms, and kind Sherpa hosts right in Thamel. Loved having access to the shared kitchen after trekking.",
     verifiedGoogle: true,
     googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA"
-  },
-  {
-    id: "g-review-3",
-    authorName: "David M. (UK)",
-    authorPhoto: null,
-    rating: 5,
-    relativeTime: "1 month ago",
-    text: "Clean, quiet hotel tucked in an alley off Bhagawati Marg. Free luggage storage while I was doing the Annapurna Circuit was a lifesaver.",
-    verifiedGoogle: true,
-    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA"
-  },
-  {
-    id: "g-review-4",
-    authorName: "Sophie & Liam (Australia)",
-    authorPhoto: null,
-    rating: 5,
-    relativeTime: "2 months ago",
-    text: "Super friendly family running this place. Hot showers had great pressure 24/7 and the high-speed Wi-Fi worked seamlessly on our laptop.",
-    verifiedGoogle: true,
-    googleMapsUri: "https://maps.app.goo.gl/nDB9DnLtb6taeaLRA"
   }
 ];
 
@@ -68,8 +48,8 @@ export default function HomeGoogleReviews() {
     : googleMapsUrl;
 
   const [reviewsData, setReviewsData] = useState({
-    rating: 5.0,
-    userRatingCount: 2,
+    rating: 3.7,
+    userRatingCount: 3,
     googleMapsUri: googleMapsUrl,
     reviews: DEFAULT_REVIEWS,
     source: "default"

@@ -768,7 +768,7 @@ const ROUTES = [
               <h2 class="text-3xl sm:text-4xl font-extrabold text-[#01366E] mt-2">Rated by Guests on Google</h2>
               <p class="text-slate-600 text-base max-w-2xl mx-auto mt-3">Read what international travelers and trekkers say about their peaceful stay at Hotel Sherpa Soul in Thamel.</p>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12 text-left">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mt-12 text-left">
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                   <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
                   <p class="text-slate-700 text-sm italic">"Wonderful stay at hotel Sherpa soul in thamel kathmandu."</p>
@@ -778,16 +778,6 @@ const ROUTES = [
                   <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
                   <p class="text-slate-700 text-sm italic">"Peaceful environment, very clean rooms, and kind Sherpa hosts right in Thamel. Loved having access to the shared kitchen after trekking."</p>
                   <p class="text-xs font-bold text-[#01366E] mt-4">Furdiki Sherpa • Verified Google Review</p>
-                </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
-                  <p class="text-slate-700 text-sm italic">"Clean, quiet hotel tucked in an alley off Bhagawati Marg. Free luggage storage while I was doing the Annapurna Circuit was a lifesaver."</p>
-                  <p class="text-xs font-bold text-[#01366E] mt-4">David M. (UK) • Verified Google Review</p>
-                </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
-                  <p class="text-slate-700 text-sm italic">"Super friendly family running this place. Hot showers had great pressure 24/7 and the high-speed Wi-Fi worked seamlessly on our laptop."</p>
-                  <p class="text-xs font-bold text-[#01366E] mt-4">Sophie &amp; Liam (Australia) • Verified Review</p>
                 </div>
               </div>
 
