@@ -768,33 +768,22 @@ const ROUTES = [
               <h2 class="text-3xl sm:text-4xl font-extrabold text-[#01366E] mt-2">Rated by Guests on Google</h2>
               <p class="text-slate-600 text-base max-w-2xl mx-auto mt-3">Read what international travelers and trekkers say about their peaceful stay at Hotel Sherpa Soul in Thamel.</p>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mt-12 text-left">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
-                  <p class="text-slate-700 text-sm italic">"Wonderful stay at hotel Sherpa soul in thamel kathmandu."</p>
-                  <p class="text-xs font-bold text-[#01366E] mt-4">Kamal Gc • Verified Google Review</p>
+              <div class="max-w-xl mx-auto mt-10 bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center">
+                <div class="flex items-center justify-center gap-2 mb-2">
+                  <span class="text-3xl font-extrabold text-[#01366E]">3.7</span>
+                  <div class="flex items-center gap-1 text-amber-400 text-lg" aria-label="3.7 out of 5 stars">★★★★☆</div>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
-                  <p class="text-slate-700 text-sm italic">"Peaceful environment, very clean rooms, and kind Sherpa hosts right in Thamel. Loved having access to the shared kitchen after trekking."</p>
-                  <p class="text-xs font-bold text-[#01366E] mt-4">Furdiki Sherpa • Verified Google Review</p>
-                </div>
-              </div>
-
-              <div class="mt-10 flex flex-col items-center justify-center gap-2">
-                <div class="flex flex-wrap items-center justify-center gap-3">
+                <p class="text-sm font-semibold text-slate-700">3 Google reviews</p>
+                <p class="text-xs text-slate-500 mt-1">Powered by Google Maps</p>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-[#c2410c] bg-gradient-to-r from-[#FB6C01] to-amber-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2" style="background-color: #c2410c;">
-                    <span>Review us on Google ⭐</span>
+                    <span>Review us on Google</span>
                   </a>
-                  <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm flex items-center gap-2">
-                    <span>View Location</span>
+                  <a href="https://search.google.com/local/writereview?placeid=ChIJE3xLXdEZ6zkR1sgsehATM38" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm flex items-center gap-2">
+                    <span>Write a review</span>
                   </a>
-                </div>
-                <div class="text-[11px] text-slate-500 text-center flex flex-wrap items-center justify-center gap-1.5 pt-1">
-                  <span>Tap the stars on our Google listing to leave a review</span>
-                  <span class="hidden sm:inline text-slate-400">•</span>
-                  <a href="https://search.google.com/local/writereview?placeid=ChIJE3xLXdEZ6zkR1sgsehATM38" target="_blank" rel="noopener noreferrer" class="hidden sm:inline text-[#01366E] hover:underline">
-                    Write a review directly &rarr;
+                  <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-white border border-slate-200 text-[#01366E] font-semibold text-xs sm:text-sm hover:underline flex items-center gap-2">
+                    <span>See our reviews on Google &rarr;</span>
                   </a>
                 </div>
               </div>
@@ -2039,29 +2028,21 @@ const ROUTES = [
           </div>
         </header>
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <article class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-amber-400 font-bold">★★★★★</span>
-                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">✓ Verified Stay</span>
-              </div>
-              <p class="text-sm text-slate-800 leading-relaxed">"Wonderful stay at hotel Sherpa soul in thamel kathmandu."</p>
-              <div class="pt-3 mt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
-                <span class="font-semibold text-slate-800">Kamal G.</span>
-                <span>Verified Stay</span>
-              </div>
-            </article>
-            <article class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-amber-400 font-bold">★★★★★</span>
-                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">✓ Verified Stay</span>
-              </div>
-              <p class="text-sm text-slate-800 leading-relaxed">"Peaceful environment, very clean rooms, and kind Sherpa hosts right in Thamel. Loved having access to the shared kitchen after trekking."</p>
-              <div class="pt-3 mt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
-                <span class="font-semibold text-slate-800">Furdiki S.</span>
-                <span>Verified Stay</span>
-              </div>
-            </article>
+          <div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl border border-slate-200 shadow-sm text-center">
+            <div class="flex items-center justify-center gap-2 mb-2">
+              <span class="text-3xl font-extrabold text-slate-900">3.7</span>
+              <span class="text-amber-400 text-lg" aria-label="3.7 out of 5 stars">★★★★☆</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">3 Google reviews</p>
+            <p class="text-xs text-slate-500 mt-1">Powered by Google Maps</p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-[#01366E] text-white font-bold text-xs sm:text-sm">
+                See our reviews on Google
+              </a>
+              <a href="https://search.google.com/local/writereview?placeid=ChIJE3xLXdEZ6zkR1sgsehATM38" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm">
+                Write a review
+              </a>
+            </div>
           </div>
 
           <!-- Explore Rooms & Suites Section -->

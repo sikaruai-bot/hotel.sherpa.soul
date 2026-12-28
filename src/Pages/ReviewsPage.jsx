@@ -308,11 +308,15 @@ export default function ReviewsPage() {
                           ))}
                         </div>
 
-                        {r.isVerifiedStay && (
+                        {r.isLiveGoogleReview || r.source === "google_places_api" ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                            Google review
+                          </span>
+                        ) : r.isVerifiedStay ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Verified Stay
                           </span>
-                        )}
+                        ) : null}
                       </div>
 
                       {/* Review Text */}
@@ -356,19 +360,45 @@ export default function ReviewsPage() {
 
                     {/* Footer Row: Guest Name & Stay Context */}
                     <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                      <div>
-                        <span className="font-semibold text-slate-800">{r.authorName || "Verified Guest"}</span>
-                        {r.country && <span> • {r.country}</span>}
-                        {r.roomType && (
-                          <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
-                            <Bed className="w-3 h-3 text-slate-400" />
-                            <span>{r.roomType}</span>
-                          </div>
+                      <div className="flex items-center gap-2">
+                        {(r.authorAttribution?.photoUri || r.authorPhoto) && (
+                          <img
+                            src={r.authorAttribution?.photoUri || r.authorPhoto}
+                            alt={r.authorAttribution?.displayName || r.authorName || "Reviewer"}
+                            referrerPolicy="no-referrer"
+                            width="24"
+                            height="24"
+                            loading="lazy"
+                            className="w-6 h-6 rounded-full object-cover"
+                          />
                         )}
+                        <div>
+                          {(r.authorAttribution?.uri || r.authorUri) ? (
+                            <a
+                              href={r.authorAttribution?.uri || r.authorUri}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-slate-800 hover:text-amber-700 hover:underline"
+                            >
+                              {r.authorAttribution?.displayName || r.authorName}
+                            </a>
+                          ) : (
+                            <span className="font-semibold text-slate-800">
+                              {r.authorAttribution?.displayName || r.authorName || "Guest"}
+                            </span>
+                          )}
+                          {r.country && <span> • {r.country}</span>}
+                          {r.roomType && (
+                            <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+                              <Bed className="w-3 h-3 text-slate-400" />
+                              <span>{r.roomType}</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
 
                       <div className="text-right text-[11px] text-slate-400">
-                        {r.stayMonth || r.relativeTime || "Verified Stay"}
+                        {r.stayMonth || r.relativePublishTimeDescription || r.relativeTime || ""}
                       </div>
                     </div>
                   </article>
