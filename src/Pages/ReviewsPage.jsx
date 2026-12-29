@@ -323,9 +323,11 @@ export default function ReviewsPage() {
                       </div>
 
                       {/* Review Text */}
-                      <p className="text-sm text-slate-800 leading-relaxed font-normal mb-3">
-                        "{r.text}"
-                      </p>
+                      {Boolean(r.text && String(r.text).trim()) && (
+                        <p className="text-sm text-slate-800 leading-relaxed font-normal mb-3">
+                          "{r.text}"
+                        </p>
+                      )}
 
                       {/* Multilingual Original Toggle */}
                       {hasTranslation && (
