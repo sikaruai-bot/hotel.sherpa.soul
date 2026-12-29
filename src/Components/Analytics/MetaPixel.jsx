@@ -8,7 +8,7 @@ import {
   trackEmailClick,
 } from "./pixelEvents";
 import { useCMS } from "../../Context/CMSContext";
-import { getStoredConsent } from "../HelperComponents/consentUtils";
+import { getStoredConsent, hasAnalyticsConsent, hasMarketingConsent } from "../HelperComponents/consentUtils";
 
 let lastMetaPageView =
   typeof window !== "undefined"
@@ -42,12 +42,12 @@ export default function MetaPixel() {
 
   // Dynamic Meta Pixel & GA4 initialization and SPA PageView tracking
   useEffect(() => {
-    // Tracking active unless user explicitly opted out to "essential" only
-    const hasMarketingConsent = consent !== "essential";
-    const hasAnalyticsConsent = consent !== "essential";
+    const _consent = consent;
+    const isMarketingGranted = hasMarketingConsent();
+    const isAnalyticsGranted = hasAnalyticsConsent();
     const page = `${location.pathname}${location.search}`;
 
-    if (hasMarketingConsent) {
+    if (isMarketingGranted) {
       initializeMetaPixel(metaPixelId);
       if (typeof window !== "undefined" && window.fbq) {
         window.fbq("consent", "grant");
@@ -58,10 +58,12 @@ export default function MetaPixel() {
         window.fbq("track", "PageView");
         lastMetaPageView = page;
       }
+    } else if (typeof window !== "undefined" && window.fbq) {
+      window.fbq("consent", "revoke");
     }
 
     // Google Analytics 4 SPA PageView
-    if (hasAnalyticsConsent && typeof window.gtag === "function" && ga4Id) {
+    if (isAnalyticsGranted && typeof window.gtag === "function" && ga4Id) {
       if (lastGaPageView !== page) {
         window.gtag("event", "page_view", {
           page_path: page,
@@ -76,7 +78,7 @@ export default function MetaPixel() {
       location.pathname === "/book-now" ||
       location.pathname.startsWith("/book/");
 
-    if (isCheckout && lastCheckoutPage !== page && hasMarketingConsent) {
+    if (isCheckout && lastCheckoutPage !== page && isMarketingGranted) {
       trackMetaEvent("Lead", {
         content_name: "Booking Form Start",
         content_category: "hotel_booking",
@@ -92,8 +94,8 @@ export default function MetaPixel() {
 
   // Fallback Google Analytics 4 (GA4) Script & Global gtag Injection (only when index.html did not already initialize it)
   useEffect(() => {
-    const hasAnalyticsConsent = consent !== "essential";
-    if (!ga4Id || !hasAnalyticsConsent) return;
+    const isAnalyticsGranted = hasAnalyticsConsent();
+    if (!ga4Id || !isAnalyticsGranted) return;
 
     window.dataLayer = window.dataLayer || [];
     if (!window.gtag) {
@@ -162,8 +164,7 @@ export default function MetaPixel() {
   // Track user engagement clicks (WhatsApp, Phone, Email)
   useEffect(() => {
     const trackContactClick = (event) => {
-      const currentConsent = getStoredConsent();
-      if (currentConsent === "essential") return;
+      if (!hasAnalyticsConsent()) return;
 
       const link = event.target.closest("a");
       if (!link) return;

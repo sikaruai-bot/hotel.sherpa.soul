@@ -1,3 +1,5 @@
+import { getStoredConsent, hasMarketingConsent } from "../HelperComponents/consentUtils";
+
 const envPixelId = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env.VITE_META_PIXEL_ID : null;
 const DEFAULT_META_PIXEL_IDS = envPixelId ? [envPixelId] : ["1022329224109595"];
 const initializedPixelIds = new Set();
@@ -53,21 +55,13 @@ export const isDebugMode = () => {
 };
 
 
-const getConsent = () => {
-  if (typeof window === "undefined") return null;
-  try {
-    return localStorage.getItem("hss_cookie_consent");
-  } catch (e) {
-    return null;
-  }
-};
+const getConsent = () => getStoredConsent();
 
 export const initializeMetaPixel = (customPixelId) => {
   if (typeof window === "undefined") return;
 
-  // Do not track if user explicitly opted out to "essential" only
-  const consent = getConsent();
-  if (consent === "essential") {
+  // Keep Meta Pixel revoked for explicit "essential" opt-outs or unconsented strict-region visits
+  if (!hasMarketingConsent()) {
     return;
   }
 
@@ -176,12 +170,14 @@ export const trackEvent = (eventName, parameters = {}) => {
   };
 
   // 1. Meta / Facebook Pixel
-  initializeMetaPixel();
-  if (window.fbq) {
-    if (STANDARD_META_EVENTS.includes(eventName)) {
-      window.fbq("track", eventName, enrichedParams, { eventID: eventId });
-    } else {
-      window.fbq("trackCustom", eventName, enrichedParams, { eventID: eventId });
+  if (hasMarketingConsent()) {
+    initializeMetaPixel();
+    if (window.fbq) {
+      if (STANDARD_META_EVENTS.includes(eventName)) {
+        window.fbq("track", eventName, enrichedParams, { eventID: eventId });
+      } else {
+        window.fbq("trackCustom", eventName, enrichedParams, { eventID: eventId });
+      }
     }
   }
 
@@ -326,29 +322,31 @@ export const trackBookingCompleted = ({
   }
 
   // 3. Meta Pixel Purchase (calls fbq with value, currency: 'USD', transaction_id)
-  initializeMetaPixel();
-  if (typeof window.fbq === "function") {
-    window.fbq("track", "Purchase", {
-      value: numValue,
-      currency: currency || "USD",
-      transaction_id: refId,
-      content_name: roomTypeStr,
-      content_type: "product",
-      contents: [
-        {
-          id: refId,
-          quantity: Number(extra.number_of_rooms) || 1,
-          item_price: numValue,
-        },
-      ],
-    });
-    console.log("[Analytics] Meta Pixel fbq('track', 'Purchase') sent successfully", {
-      value: numValue,
-      currency: currency || "USD",
-      transaction_id: refId,
-    });
-  } else {
-    console.warn("[Analytics] window.fbq is not available on window during trackBookingCompleted");
+  if (hasMarketingConsent()) {
+    initializeMetaPixel();
+    if (typeof window.fbq === "function") {
+      window.fbq("track", "Purchase", {
+        value: numValue,
+        currency: currency || "USD",
+        transaction_id: refId,
+        content_name: roomTypeStr,
+        content_type: "product",
+        contents: [
+          {
+            id: refId,
+            quantity: Number(extra.number_of_rooms) || 1,
+            item_price: numValue,
+          },
+        ],
+      });
+      console.log("[Analytics] Meta Pixel fbq('track', 'Purchase') sent successfully", {
+        value: numValue,
+        currency: currency || "USD",
+        transaction_id: refId,
+      });
+    } else {
+      console.warn("[Analytics] window.fbq is not available on window during trackBookingCompleted");
+    }
   }
 };
 
