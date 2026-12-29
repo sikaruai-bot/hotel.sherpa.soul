@@ -39,7 +39,7 @@ function createStaticServer() {
     }
     if (req.url.startsWith('/api/reviews')) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ reviews: [], rating: 4.9, count: 120 }));
+      return res.end(JSON.stringify({ reviews: [], rating: 3.7, userRatingCount: 3 }));
     }
     if (req.url.startsWith('/api/')) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
