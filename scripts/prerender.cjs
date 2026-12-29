@@ -148,8 +148,9 @@ function getBookingPageContent(roomTitle, roomId) {
     {
       id: 1,
       title: "Budget Family Room",
-      price: 20,
-      priceNpr: "2,700",
+      originalPrice: 20,
+      price: 18,
+      priceNpr: "2,673",
       bed: "1 King Bed + 1 Single Bed",
       guests: 4,
       desc: "Features 1 King Bed + 1 Single Bed, en-suite bathroom, 24/7 hot shower, free Wi-Fi, and shared kitchen privileges.",
@@ -158,8 +159,9 @@ function getBookingPageContent(roomTitle, roomId) {
     {
       id: 2,
       title: "Deluxe Room (AC)",
-      price: 20,
-      priceNpr: "2,700",
+      originalPrice: 20,
+      price: 18,
+      priceNpr: "2,673",
       bed: "1 King Bed • Air Conditioned",
       guests: 3,
       desc: "Air-conditioned boutique room with king bed, sofa seating, private modern bathroom, fast Wi-Fi, and peaceful atmosphere.",
@@ -168,8 +170,9 @@ function getBookingPageContent(roomTitle, roomId) {
     {
       id: 3,
       title: "Family Room (AC)",
-      price: 30,
-      priceNpr: "4,000",
+      originalPrice: 30,
+      price: 27,
+      priceNpr: "4,010",
       bed: "King + Single • Air Conditioned",
       guests: 4,
       desc: "Spacious family suite with King + Single bed, full air conditioning, private modern washroom, and city views.",
@@ -187,7 +190,10 @@ function getBookingPageContent(roomTitle, roomId) {
           <div class="absolute top-3 left-3 bg-[#c2410c] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow">10% DIRECT OFF</div>
           ${isSelected ? '<div class="absolute top-3 right-3 bg-emerald-700 text-white px-2.5 py-1 rounded-full shadow-lg text-xs font-bold flex items-center gap-1">✓ Selected</div>' : '<div class="absolute top-3 right-3 bg-black/60 text-white px-2 py-1 rounded-full text-[11px] font-medium">Click to select</div>'}
           <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-xs">
-            <span class="font-bold text-amber-400 text-sm sm:text-base">$${r.price} USD</span>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-gray-400 line-through text-[11px]">$${r.originalPrice}</span>
+              <span class="font-bold text-amber-400 text-sm sm:text-base">$${r.price} USD</span>
+            </div>
             <span class="text-amber-200 font-semibold">~NPR ${r.priceNpr} / night</span>
           </div>
         </div>
@@ -259,7 +265,7 @@ function getBookingPageContent(roomTitle, roomId) {
           <div class="border-b border-slate-100 pb-5 mb-6 text-left">
             <span class="inline-block bg-[#01366E]/10 text-[#01366E] font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full border border-[#01366E]/20 mb-1.5">Step 2 of 2: Guest Details</span>
             <h2 class="text-2xl font-bold text-slate-900">Reservation for: <span class="text-[#c2410c]">${selectedRoom.title}</span></h2>
-            <p class="text-sm text-slate-500 mt-1">Direct booking receives automatic 10% discount off standard rates ($${selectedRoom.price} USD / ~NPR ${selectedRoom.priceNpr})</p>
+            <p class="text-sm text-slate-500 mt-1">Direct booking receives 10% off standard $${selectedRoom.originalPrice} rate — <strong class="text-emerald-700">$${selectedRoom.price} USD / ~NPR ${selectedRoom.priceNpr}</strong> per night</p>
           </div>
           <form class="space-y-6">
             <input type="text" name="website_hp" style="display:none !important;" tabindex="-1" autocomplete="off" />
@@ -762,43 +768,21 @@ const ROUTES = [
               <h2 class="text-3xl sm:text-4xl font-extrabold text-[#01366E] mt-2">Rated by Guests on Google</h2>
               <p class="text-slate-600 text-base max-w-2xl mx-auto mt-3">Read what international travelers and trekkers say about their peaceful stay at Hotel Sherpa Soul in Thamel.</p>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12 text-left">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
-                  <p class="text-slate-700 text-sm italic">"Wonderful stay at hotel Sherpa soul in thamel kathmandu."</p>
-                  <p class="text-xs font-bold text-[#01366E] mt-4">Kamal Gc • Verified Google Review</p>
+              <div class="max-w-xl mx-auto mt-10 bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center">
+                <div class="flex items-center justify-center gap-2 mb-2">
+                  <span class="text-3xl font-extrabold text-[#01366E]">3.7</span>
+                  <div class="flex items-center gap-1 text-amber-400 text-lg" aria-label="3.7 out of 5 stars">★★★★☆</div>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
-                  <p class="text-slate-700 text-sm italic">"Peaceful environment, very clean rooms, and kind Sherpa hosts right in Thamel. Loved having access to the shared kitchen after trekking."</p>
-                  <p class="text-xs font-bold text-[#01366E] mt-4">Furdiki Sherpa • Verified Google Review</p>
-                </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
-                  <p class="text-slate-700 text-sm italic">"Clean, quiet hotel tucked in an alley off Bhagawati Marg. Free luggage storage while I was doing the Annapurna Circuit was a lifesaver."</p>
-                  <p class="text-xs font-bold text-[#01366E] mt-4">David M. (UK) • Verified Google Review</p>
-                </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                  <div class="flex items-center gap-1 text-amber-400 mb-3">★★★★★</div>
-                  <p class="text-slate-700 text-sm italic">"Super friendly family running this place. Hot showers had great pressure 24/7 and the high-speed Wi-Fi worked seamlessly on our laptop."</p>
-                  <p class="text-xs font-bold text-[#01366E] mt-4">Sophie &amp; Liam (Australia) • Verified Review</p>
-                </div>
-              </div>
-
-              <div class="mt-10 flex flex-col items-center justify-center gap-2">
-                <div class="flex flex-wrap items-center justify-center gap-3">
+                <p class="text-sm font-semibold text-slate-700">3 Google reviews</p>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-[#c2410c] bg-gradient-to-r from-[#FB6C01] to-amber-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2" style="background-color: #c2410c;">
-                    <span>Review us on Google ⭐</span>
+                    <span>Review us on Google</span>
                   </a>
-                  <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm flex items-center gap-2">
-                    <span>View Location</span>
+                  <a href="https://search.google.com/local/writereview?placeid=ChIJE3xLXdEZ6zkR1sgsehATM38" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm flex items-center gap-2">
+                    <span>Write a review</span>
                   </a>
-                </div>
-                <div class="text-[11px] text-slate-500 text-center flex flex-wrap items-center justify-center gap-1.5 pt-1">
-                  <span>Tap the stars on our Google listing to leave a review</span>
-                  <span class="hidden sm:inline text-slate-400">•</span>
-                  <a href="https://search.google.com/local/writereview?placeid=ChIJE3xLXdEZ6zkR1sgsehATM38" target="_blank" rel="noopener noreferrer" class="hidden sm:inline text-[#01366E] hover:underline">
-                    Write a review directly &rarr;
+                  <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-white border border-slate-200 text-[#01366E] font-semibold text-xs sm:text-sm hover:underline flex items-center gap-2">
+                    <span>See our reviews on Google &rarr;</span>
                   </a>
                 </div>
               </div>
@@ -1247,7 +1231,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/triple.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Budget Family Room ($20 / ~NPR 2,700)', 1)
+    content: getBookingPageContent('Budget Family Room ($18 / ~NPR 2,673)', 1)
   },
   {
     path: '/room/deluxe-room',
@@ -1258,7 +1242,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/deluxeRoom_ai.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Deluxe Room (AC) ($20 / ~NPR 2,700)', 2)
+    content: getBookingPageContent('Deluxe Room (AC) ($18 / ~NPR 2,673)', 2)
   },
   {
     path: '/room/family-room',
@@ -1269,7 +1253,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/doubleBed.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Family Room (AC) ($30 / ~NPR 4,000)', 3)
+    content: getBookingPageContent('Family Room (AC) ($27 / ~NPR 4,010)', 3)
   },
   {
     path: '/book/budget-family-room',
@@ -1280,7 +1264,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/triple.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Budget Family Room ($20 / ~NPR 2,700)', 1)
+    content: getBookingPageContent('Book Budget Family Room ($18 / ~NPR 2,673)', 1)
   },
   {
     path: '/book/deluxe-room',
@@ -1291,7 +1275,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/singleBedWithSofa.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Deluxe Room (AC) ($20 / ~NPR 2,700)', 2)
+    content: getBookingPageContent('Book Deluxe Room (AC) ($18 / ~NPR 2,673)', 2)
   },
   {
     path: '/book/family-room',
@@ -1303,7 +1287,7 @@ const ROUTES = [
     <link rel="preload" as="image" href="/changes_photo/doubleBed-mobile.webp" type="image/webp" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" as="image" href="/changes_photo/doubleBed.webp" type="image/webp" media="(min-width: 769px)" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Family Room (AC) ($30 / ~NPR 4,000)', 3)
+    content: getBookingPageContent('Book Family Room (AC) ($27 / ~NPR 4,010)', 3)
   },
   {
     path: '/gallery',
@@ -2043,29 +2027,20 @@ const ROUTES = [
           </div>
         </header>
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <article class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-amber-400 font-bold">★★★★★</span>
-                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">✓ Verified Stay</span>
-              </div>
-              <p class="text-sm text-slate-800 leading-relaxed">"Wonderful stay at hotel Sherpa soul in thamel kathmandu."</p>
-              <div class="pt-3 mt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
-                <span class="font-semibold text-slate-800">Kamal G.</span>
-                <span>Verified Stay</span>
-              </div>
-            </article>
-            <article class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-amber-400 font-bold">★★★★★</span>
-                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">✓ Verified Stay</span>
-              </div>
-              <p class="text-sm text-slate-800 leading-relaxed">"Peaceful environment, very clean rooms, and kind Sherpa hosts right in Thamel. Loved having access to the shared kitchen after trekking."</p>
-              <div class="pt-3 mt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
-                <span class="font-semibold text-slate-800">Furdiki S.</span>
-                <span>Verified Stay</span>
-              </div>
-            </article>
+          <div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl border border-slate-200 shadow-sm text-center">
+            <div class="flex items-center justify-center gap-2 mb-2">
+              <span class="text-3xl font-extrabold text-slate-900">3.7</span>
+              <span class="text-amber-400 text-lg" aria-label="3.7 out of 5 stars">★★★★☆</span>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">3 Google reviews</p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href="https://www.google.com/maps?cid=9165690628119251158" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-[#01366E] text-white font-bold text-xs sm:text-sm">
+                See our reviews on Google
+              </a>
+              <a href="https://search.google.com/local/writereview?placeid=ChIJE3xLXdEZ6zkR1sgsehATM38" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm">
+                Write a review
+              </a>
+            </div>
           </div>
 
           <!-- Explore Rooms & Suites Section -->
