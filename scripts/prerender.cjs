@@ -223,9 +223,10 @@ function getBookingPageContent(roomTitle, roomId) {
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       <!-- Sleek Hero Section -->
       <div class="relative min-h-[85vh] flex flex-col justify-center items-center py-24 sm:py-28 overflow-hidden bg-slate-900 bg-gradient-to-r from-[#01366E] via-[#0A2540] to-[#01366E]">
-        <div class="relative z-10 flex items-center justify-center px-4 w-full">
+        <div class="relative z-10 flex items-center justify-center px-4">
           <div class="text-center text-white max-w-3xl pt-10 sm:pt-6">
             <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-5 py-1.5 mb-4 border border-white/20">
+              <svg class="w-4 h-4 text-[#FB6C01]" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594L2.814 11.017a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>
               <span class="text-xs sm:text-sm font-semibold tracking-wide text-amber-200">
                 Direct Booking Privilege: Save 10% on All Rooms
               </span>
@@ -240,6 +241,8 @@ function getBookingPageContent(roomTitle, roomId) {
         </div>
       </div>
 
+      <!-- Main Content Suspense Marker -->
+      <!--$-->
       <div class="max-w-7xl mx-auto px-4 py-8 relative z-10">
       <!-- Step 1: 3 Room Categories Visual Cards -->
       <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200/80 p-6 sm:p-10 mb-10">
@@ -335,6 +338,7 @@ function getBookingPageContent(roomTitle, roomId) {
         </div>
       </div>
       </div>
+      <!--/$-->
     </div>
     ${FOOTER_HTML}
   `;
@@ -550,6 +554,7 @@ const ROUTES = [
           </div>
 
           <!-- 4. Accommodations Showcase Section -->
+          <!--$-->
           <div class="cv-auto-lg">
           <section class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto" id="rooms">
             <div class="text-center max-w-3xl mx-auto mb-14">
@@ -848,6 +853,7 @@ const ROUTES = [
             </div>
           </section>
           </div>
+          <!--/$-->
         </div>
       </div>
       ${FOOTER_HTML}
@@ -914,6 +920,7 @@ const ROUTES = [
           </div>
         </div>
 
+        <!--$-->
         <div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-8 md:py-16">
           <div class="text-center mb-12 px-4">
             <p class="text-xs text-[#FB6C01] uppercase tracking-[0.3em] mb-3 font-semibold">Rooms &amp; Accommodation</p>
@@ -998,6 +1005,7 @@ const ROUTES = [
             </div>
           </div>
         </div>
+        <!--/$-->
       </div>
       ${FOOTER_HTML}
     `
@@ -2355,7 +2363,7 @@ function generateHtmlForRoute(route) {
   const cleanNav = routeNav.replace(/>\s+</g, '><').trim();
   const cleanFooter = FOOTER_HTML.replace(/>\s+</g, '><').trim();
 
-  const fullAppHtml = `${cleanNav}<main id="main-content">${cleanBody}</main>${cleanFooter}${ACTION_BUTTONS_HTML.replace(/>\s+</g, '><').trim()}`;
+  const fullAppHtml = `${cleanNav}<main id="main-content">${cleanBody}</main><!--$-->${cleanFooter}<!--/$-->${ACTION_BUTTONS_HTML.replace(/>\s+</g, '><').trim()}`;
   html = html.replace(/<div id="root"><\/div>/i, `<div id="root">${fullAppHtml}</div>`);
 
   if (typeof buildAsyncCssBlock === 'function') {
@@ -2413,7 +2421,7 @@ if (cssFile) {
   buildAsyncCssBlock = (route) => {
     const isHome = route.path === '/';
     const routeHtmlSlice = isHome
-      ? (route.content.split('<!-- 2. Direct Booking Offer -->')[0] || route.content)
+      ? (route.content.split('<!-- 4. Accommodations Showcase Section -->')[0] || route.content)
       : route.content;
     const sampleHtml = NAV_HTML + ACTION_BUTTONS_HTML + routeHtmlSlice;
     const criticalClasses = extractClasses(sampleHtml);

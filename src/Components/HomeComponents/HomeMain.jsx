@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import HomeHero from "./HomeHero";
 import HomeDirectOffer from "./HomeDirectOffer";
 import HomeStats from "./HomeStats";
@@ -40,34 +40,36 @@ export default function HomeMain() {
         <HomeStats />
       </div>
 
-      {/* 4–10. Below the fold sections — matching SSR DOM hierarchy 1:1 with content-visibility: auto */}
-      <div className="cv-auto-lg">
-        <HomeRooms />
-      </div>
+      {/* 4–10. Below the fold sections — isolated in Suspense so any SSR template diff recovers below Hero */}
+      <Suspense fallback={null}>
+        <div className="cv-auto-lg">
+          <HomeRooms />
+        </div>
 
-      <div className="cv-auto-lg">
-        <HomeFacilities />
-      </div>
+        <div className="cv-auto-lg">
+          <HomeFacilities />
+        </div>
 
-      <div className="cv-auto-md">
-        <HomeLocation />
-      </div>
+        <div className="cv-auto-md">
+          <HomeLocation />
+        </div>
 
-      <div className="cv-auto-md">
-        <HomeTrekkers />
-      </div>
+        <div className="cv-auto-md">
+          <HomeTrekkers />
+        </div>
 
-      <div className="cv-auto-md">
-        <HomeGoogleReviews />
-      </div>
+        <div className="cv-auto-md">
+          <HomeGoogleReviews />
+        </div>
 
-      <div className="cv-auto-md">
-        <HomeFAQ />
-      </div>
+        <div className="cv-auto-md">
+          <HomeFAQ />
+        </div>
 
-      <div className="cv-auto-sm">
-        <HomeBookingCTA />
-      </div>
+        <div className="cv-auto-sm">
+          <HomeBookingCTA />
+        </div>
+      </Suspense>
     </div>
   );
 }

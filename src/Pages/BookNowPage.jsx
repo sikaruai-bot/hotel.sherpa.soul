@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback, memo } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback, memo, Suspense } from "react";
 import { useParams, useSearchParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -507,13 +507,6 @@ trackMetaEvent("Purchase", {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       {/* Sleek Hero Section */}
       <div className="relative min-h-[85vh] flex flex-col justify-center items-center py-24 sm:py-28 overflow-hidden bg-slate-900 bg-gradient-to-r from-[#01366E] via-[#0A2540] to-[#01366E]">
-        {/* Animated ambient glow */}
-        <div className="absolute top-6 left-10 w-24 h-24 bg-white/10 rounded-full blur-2xl animate-pulse" />
-        <div
-          className="absolute bottom-6 right-10 w-32 h-32 bg-amber-400/15 rounded-full blur-2xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
-
         <div className="relative z-10 flex items-center justify-center px-4">
           <div className="text-center text-white max-w-3xl pt-10 sm:pt-6">
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-5 py-1.5 mb-4 border border-white/20">
@@ -533,6 +526,7 @@ trackMetaEvent("Purchase", {
       </div>
 
       {/* Main Content */}
+      <Suspense fallback={null}>
       {!submitted ? (
         <div className="max-w-7xl mx-auto px-4 py-8 relative z-10">
           {/* Step 1: Visual 3 Room Categories */}
@@ -1151,6 +1145,7 @@ trackMetaEvent("Purchase", {
           </div>
         </div>
       )}
+      </Suspense>
     </div>
   );
 }

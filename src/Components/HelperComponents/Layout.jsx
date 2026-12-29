@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Navbar from "../Navbar";
 import Footer from "../Footer";
 
@@ -7,7 +7,9 @@ const Layout = ({ children }) => {
     <>
       <Navbar />
       <main id="main-content">{children}</main>
-      <Footer />
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </>
   );
 };

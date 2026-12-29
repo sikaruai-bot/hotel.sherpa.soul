@@ -40,7 +40,7 @@ if (rootElement) {
       // Preload BookingModal chunk during idle so booking CTA opens instantaneously
       if ("requestIdleCallback" in window) {
         window.requestIdleCallback(() => {
-          import("./Components/HelperComponents/BookingModal").catch(() => {});
+          import("./Components/HelperComponents/BookingModal").catch(() => { });
         }, { timeout: 2500 });
       }
     };
@@ -60,16 +60,16 @@ if (rootElement) {
         }
         try {
           await preloadRoute(window.location.pathname);
-        } catch (e) {}
+        } catch (e) { }
       } else if (evt) {
         // Non-tap pointer/keyboard/scroll interaction: hydrate immediately so links/CTAs attach
         // before an upcoming click while warming the active route chunk in parallel.
-        preloadRoute(window.location.pathname).catch(() => {});
+        preloadRoute(window.location.pathname).catch(() => { });
       } else {
         // Idle timer path: ensure active route chunk is resolved before hydrateRoot
         try {
           await preloadRoute(window.location.pathname);
-        } catch (e) {}
+        } catch (e) { }
       }
       runHydration();
     };
@@ -89,10 +89,10 @@ if (rootElement) {
       window.addEventListener("scroll", onScrollFallback, { passive: true });
     }
 
-    // Idle hydration ~1850-2200 ms after load; prewarm route chunk at 1650 ms (after FCP/CSS settle)
+    // Idle hydration ~2100-2450 ms after load; prewarm route chunk at 1750 ms (after FCP/CSS settle)
     if (typeof window !== "undefined") {
       const prewarmRoute = () => {
-        preloadRoute(window.location.pathname).catch(() => {});
+        preloadRoute(window.location.pathname).catch(() => { });
       };
       const scheduleIdle = () => {
         if ("requestIdleCallback" in window) {
@@ -103,12 +103,12 @@ if (rootElement) {
       };
 
       if (document.readyState === "complete") {
-        setTimeout(prewarmRoute, 1650);
-        setTimeout(scheduleIdle, 1850);
+        setTimeout(prewarmRoute, 1750);
+        setTimeout(scheduleIdle, 2100);
       } else {
         window.addEventListener("load", () => {
-          setTimeout(prewarmRoute, 1650);
-          setTimeout(scheduleIdle, 1850);
+          setTimeout(prewarmRoute, 1750);
+          setTimeout(scheduleIdle, 2100);
         }, { once: true });
       }
     }
