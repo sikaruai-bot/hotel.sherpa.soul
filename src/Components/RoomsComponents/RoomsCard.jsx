@@ -30,26 +30,26 @@ const RoomsCard = () => {
       // 1. Budget Family Room
       // 2. Deluxe Room
       // 3. Family Room
-       const categories = fallbackRooms.map((cat) => {
-         let rawImg = Array.isArray(cat.image) ? cat.image[0] : cat.image;
-         // Only use sitePhotos if cat.image is missing or empty
-         if (!rawImg || rawImg.trim() === "") {
-           const idStr = String(cat.id || cat.slug || "").toLowerCase();
-           if ((idStr.includes("budget") || idStr === "203" || idStr === "303" || idStr === "101") && sitePhotos?.roomCard_budget) rawImg = sitePhotos.roomCard_budget;
-           else if ((idStr.includes("deluxe") || idStr === "201" || idStr === "301") && sitePhotos?.roomCard_deluxe) rawImg = sitePhotos.roomCard_deluxe;
-           else if ((idStr.includes("family") || idStr === "202" || idStr === "302") && sitePhotos?.roomCard_family) rawImg = sitePhotos.roomCard_family;
-         }
+      const categories = fallbackRooms.map((cat) => {
+        let rawImg = Array.isArray(cat.image) ? cat.image[0] : cat.image;
+        // Only use sitePhotos if cat.image is missing or empty
+        if (!rawImg || rawImg.trim() === "") {
+          const idStr = String(cat.id || cat.slug || "").toLowerCase();
+          if ((idStr.includes("budget") || idStr === "203" || idStr === "303" || idStr === "101") && sitePhotos?.roomCard_budget) rawImg = sitePhotos.roomCard_budget;
+          else if ((idStr.includes("deluxe") || idStr === "201" || idStr === "301") && sitePhotos?.roomCard_deluxe) rawImg = sitePhotos.roomCard_deluxe;
+          else if ((idStr.includes("family") || idStr === "202" || idStr === "302") && sitePhotos?.roomCard_family) rawImg = sitePhotos.roomCard_family;
+        }
 
-         const cleanedImg = typeof rawImg === "string" ? rawImg.replace(/\.jpeg$/i, ".webp") : rawImg;
-         return {
-           ...cat,
-           id: cat.id,
-           roomNumber: cat.roomNumber,
-           name: cat.name,
-           Noroom: 2,
-           image: cleanedImg,
-         };
-       });
+        const cleanedImg = typeof rawImg === "string" ? rawImg.replace(/\.jpeg$/i, ".webp") : rawImg;
+        return {
+          ...cat,
+          id: cat.id,
+          roomNumber: cat.roomNumber,
+          name: cat.name,
+          Noroom: 2,
+          image: cleanedImg,
+        };
+      });
 
       try {
         const { data } = await api.get("/rooms");
@@ -88,18 +88,13 @@ const RoomsCard = () => {
 
   useEffect(() => {
     fetchRooms();
+
+    const handleFocus = () => {
+      fetchRooms();
+    };
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
   }, [cmsRooms]);
-
-  // Auto-reload every 30 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (!loading) {
-        fetchRooms();
-      }
-    }, 30000); // 30 seconds
-
-    return () => clearInterval(interval);
-  }, [loading]);
 
   // Pagination logic
   const indexOfLastRoom = currentPage * roomsPerPage;
@@ -278,8 +273,6 @@ const RoomsCard = () => {
               key={room.id}
               className="group relative bg-white rounded-2xl shadow-md transition duration-200 ease-out overflow-hidden transform hover:shadow-lg hover:-translate-y-1"
               style={{
-                animationDelay: `${index * 100}ms`,
-                animation: "fadeInUp 0.8s ease-out forwards",
                 willChange: "transform, box-shadow",
                 pointerEvents: "auto",
               }}
@@ -410,12 +403,12 @@ const RoomsCard = () => {
                       {t("roomsCard.directOff", "10% Direct OFF")}
                     </span>
                   </div>
-                  <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  <span className="text-xs font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                     ~{formatNpr(room.price * 0.9)}
                   </span>
                 </div>
 
-                 {/* Action Buttons */}
+                {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-3 pt-3 border-t border-gray-100">
                   <Link
                     to={`/room/${room.slug || room.id}`}
@@ -491,11 +484,10 @@ const RoomsCard = () => {
             <button
               key={index}
               onClick={() => setCurrentPage(index + 1)}
-              className={`w-10 h-10 text-sm rounded-full border transition-all duration-300 ${
-                currentPage === index + 1
+              className={`w-10 h-10 text-sm rounded-full border transition-all duration-300 ${currentPage === index + 1
                   ? "bg-[#01366E] text-white border-[#01366E] shadow-lg"
                   : "bg-white text-gray-700 border-gray-300 hover:bg-blue-50 hover:border-[#01366E]"
-              }`}
+                }`}
             >
               {index + 1}
             </button>

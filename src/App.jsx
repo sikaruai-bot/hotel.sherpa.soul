@@ -2,32 +2,89 @@ import React, { Suspense, lazy } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { CMSProvider } from "./Context/CMSContext";
 
-const HomePage = lazy(() => import("./Pages/HomePage"));
-const RoomsPage = lazy(() => import("./Pages/RoomsPage"));
-const BookNowPage = lazy(() => import("./Pages/BookNowPage"));
+function lazyWithPreload(loader) {
+  let Loaded = null;
+  let promise = null;
+  const LazyComp = lazy(() => {
+    if (!promise) {
+      promise = loader().then((mod) => {
+        Loaded = mod.default || mod;
+        return mod;
+      });
+    }
+    return promise;
+  });
+
+  function PreloadableComponent(props) {
+    if (Loaded) {
+      return <Loaded {...props} />;
+    }
+    return <LazyComp {...props} />;
+  }
+
+  PreloadableComponent.preload = async () => {
+    if (Loaded) return;
+    if (!promise) {
+      promise = loader().then((mod) => {
+        Loaded = mod.default || mod;
+        return mod;
+      });
+    }
+    await promise;
+  };
+
+  PreloadableComponent.isLoaded = () => Boolean(Loaded);
+
+  return PreloadableComponent;
+}
+
+const HomePage = lazyWithPreload(() => import("./Pages/HomePage"));
+const RoomsPage = lazyWithPreload(() => import("./Pages/RoomsPage"));
+const BookNowPage = lazyWithPreload(() => import("./Pages/BookNowPage"));
 
 // Code-split secondary routes to shrink initial JS bundle size and minimize Total Blocking Time (TBT)
-const AboutPage = lazy(() => import("./Pages/AboutPage"));
-const ServicesPage = lazy(() => import("./Pages/ServicesPage"));
-const ContactPage = lazy(() => import("./Pages/ContactPage"));
-const FullGallery = lazy(() => import("./Pages/FullGallery"));
-const RoomDetails = lazy(() => import("./Components/RoomsComponents/RoomDetails"));
-const BlogPage = lazy(() => import("./Pages/BlogPage"));
-const PrivacyPage = lazy(() => import("./Pages/PrivacyPage"));
-const TermsPage = lazy(() => import("./Pages/TermsPage"));
-const GuestGuidePage = lazy(() => import("./Pages/GuestGuidePage"));
-const ReviewsPage = lazy(() => import("./Pages/ReviewsPage"));
-const WriteReviewPage = lazy(() => import("./Pages/WriteReviewPage"));
+const AboutPage = lazyWithPreload(() => import("./Pages/AboutPage"));
+const ServicesPage = lazyWithPreload(() => import("./Pages/ServicesPage"));
+const ContactPage = lazyWithPreload(() => import("./Pages/ContactPage"));
+const FullGallery = lazyWithPreload(() => import("./Pages/FullGallery"));
+const RoomDetails = lazyWithPreload(() => import("./Components/RoomsComponents/RoomDetails"));
+const BlogPage = lazyWithPreload(() => import("./Pages/BlogPage"));
+const PrivacyPage = lazyWithPreload(() => import("./Pages/PrivacyPage"));
+const TermsPage = lazyWithPreload(() => import("./Pages/TermsPage"));
+const GuestGuidePage = lazyWithPreload(() => import("./Pages/GuestGuidePage"));
+const ReviewsPage = lazyWithPreload(() => import("./Pages/ReviewsPage"));
+const WriteReviewPage = lazyWithPreload(() => import("./Pages/WriteReviewPage"));
 
 import ScrollToTop from "./Components/HelperComponents/ScrollToTop";
 import Layout from "./Components/HelperComponents/Layout";
 import ActionButtons from "./Components/HelperComponents/ActionButtons";
 import MetaPixel from "./Components/Analytics/MetaPixel";
+import { initWebVitals } from "./Components/Analytics/webVitals";
 import CanonicalManager from "./Components/HelperComponents/CanonicalManager";
 // Lazy-load non-critical components to isolate bundles
 const CookieConsent = lazy(() => import("./Components/HelperComponents/CookieConsent"));
-const NotFoundPage = lazy(() => import("./Pages/NotFoundPage"));
-const CMSAdminPage = lazy(() => import("./Pages/CMSAdminPage"));
+const NotFoundPage = lazyWithPreload(() => import("./Pages/NotFoundPage"));
+const CMSAdminPage = lazyWithPreload(() => import("./Pages/CMSAdminPage"));
+
+export function preloadRoute(pathname = "/") {
+  const clean = pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  if (clean === "/") return HomePage.preload();
+  if (clean === "/rooms") return RoomsPage.preload();
+  if (clean === "/book-now" || clean.startsWith("/book/")) return BookNowPage.preload();
+  if (clean === "/about") return AboutPage.preload();
+  if (clean === "/services") return ServicesPage.preload();
+  if (clean === "/contact" || clean === "/location") return ContactPage.preload();
+  if (clean === "/gallery") return FullGallery.preload();
+  if (clean.startsWith("/room/") || clean.startsWith("/rooms/")) return RoomDetails.preload();
+  if (clean === "/blog") return BlogPage.preload();
+  if (clean === "/privacy" || clean === "/privacy-policy") return PrivacyPage.preload();
+  if (clean === "/terms" || clean === "/terms-and-conditions" || clean === "/cancellation-policy") return TermsPage.preload();
+  if (clean === "/guest-guide") return GuestGuidePage.preload();
+  if (clean === "/reviews") return ReviewsPage.preload();
+  if (clean === "/reviews/new" || clean === "/write-review") return WriteReviewPage.preload();
+  if (clean.startsWith("/cms") || clean.startsWith("/site-admin")) return CMSAdminPage.preload();
+  return NotFoundPage.preload();
+}
 
 function PageLoader() {
   return (
@@ -54,16 +111,35 @@ function ExternalRedirect({ to }) {
   );
 }
 
-const withSuspense = (Component) => (
-  <Suspense fallback={<PageLoader />}>
-    <Component />
-  </Suspense>
-);
+const withSuspense = (Component) => {
+  if (Component.isLoaded && Component.isLoaded()) {
+    return <Component />;
+  }
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <Component />
+    </Suspense>
+  );
+};
 
 function AppContent() {
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => {
-    setMounted(true);
+    initWebVitals();
+    let idleId;
+    const timerId = setTimeout(() => {
+      if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(() => setMounted(true), { timeout: 1500 });
+      } else {
+        setMounted(true);
+      }
+    }, 4500);
+    return () => {
+      clearTimeout(timerId);
+      if (idleId && typeof window !== "undefined" && window.cancelIdleCallback) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
   }, []);
 
   const location = useLocation();

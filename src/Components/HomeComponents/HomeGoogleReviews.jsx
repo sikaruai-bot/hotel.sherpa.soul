@@ -53,11 +53,15 @@ export default function HomeGoogleReviews() {
       }
     }
 
-    // Defer below-the-fold reviews fetch slightly so it never contends with first-tap INP
-    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
-      idleId = window.requestIdleCallback(() => fetchReviews(), { timeout: 1500 });
-    } else {
-      timerId = setTimeout(fetchReviews, 350);
+    // Defer below-the-fold reviews fetch past initial hydration so it never contends with hydration/INP
+    if (typeof window !== "undefined") {
+      timerId = setTimeout(() => {
+        if (typeof window.requestIdleCallback === "function") {
+          idleId = window.requestIdleCallback(() => fetchReviews(), { timeout: 2000 });
+        } else {
+          fetchReviews();
+        }
+      }, 4000);
     }
 
     return () => {
@@ -129,6 +133,7 @@ export default function HomeGoogleReviews() {
                   {typeof reviewsData.rating === "number" ? reviewsData.rating.toFixed(1) : "3.7"}
                 </span>
                 <div
+                  role="img"
                   className="flex items-center gap-1 text-amber-400"
                   aria-label={`Rated ${typeof reviewsData.rating === "number" ? reviewsData.rating.toFixed(1) : "3.7"} out of 5 on Google`}
                 >
@@ -388,7 +393,7 @@ export default function HomeGoogleReviews() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/reviews"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm transition-all shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#c2410c] hover:bg-[#9a3412] text-white font-semibold text-xs sm:text-sm transition-all shadow-sm"
             >
               <span>Guest Reviews Page</span>
               <ChevronRight className="w-3.5 h-3.5" />

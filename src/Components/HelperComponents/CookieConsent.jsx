@@ -53,7 +53,7 @@ export default function CookieConsent() {
     }
 
     // 2. Meta Pixel Consent update
-    if (grantMarketing) {
+    if (grantAnalytics) {
       if (typeof window !== "undefined" && window.fbq) {
         window.fbq("consent", "grant");
       }

@@ -12,27 +12,39 @@ export function useExchangeRate() {
     const cached = getCachedRate();
     return cached !== null ? cached : EMERGENCY_FALLBACK_RATE;
   });
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
     const cached = getCachedRate();
 
-    // If no fresh cache exists, fetch in background
+    // Defer background exchange rate refresh past hydration so it never causes cascading re-renders on mount
     if (cached === null) {
-      setLoading(true);
-      getUsdToNprRate()
-        .then((fetchedRate) => {
-          if (isMounted) {
-            setRate(fetchedRate);
-            setLoading(false);
-          }
-        })
-        .catch(() => {
-          if (isMounted) {
-            setLoading(false);
-          }
-        });
+      let idleId;
+      const runFetch = () => {
+        getUsdToNprRate()
+          .then((fetchedRate) => {
+            if (isMounted && fetchedRate !== EMERGENCY_FALLBACK_RATE) {
+              setRate(fetchedRate);
+            }
+          })
+          .catch(() => {});
+      };
+
+      const timerId = setTimeout(() => {
+        if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+          idleId = window.requestIdleCallback(runFetch, { timeout: 2000 });
+        } else {
+          runFetch();
+        }
+      }, 4500);
+
+      return () => {
+        isMounted = false;
+        clearTimeout(timerId);
+        if (idleId && typeof window !== "undefined" && window.cancelIdleCallback) {
+          window.cancelIdleCallback(idleId);
+        }
+      };
     }
 
     return () => {
@@ -42,7 +54,7 @@ export function useExchangeRate() {
 
   return {
     rate,
-    loading,
+    loading: false,
     formatNpr: (usdAmount) => formatNprApprox(usdAmount, rate),
     formatFullDisplay: (usdAmount) => formatFullPriceDisplay(usdAmount, rate),
   };

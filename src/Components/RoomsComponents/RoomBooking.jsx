@@ -25,6 +25,7 @@ import { trackMetaEvent, trackBookingCompleted } from "../Analytics/pixelEvents"
 import { useCMS } from "../../Context/CMSContext";
 import { sendEmailNotification } from "../Utils/emailService";
 import { useExchangeRate } from "../../Hooks/useExchangeRate";
+import { EMERGENCY_FALLBACK_RATE } from "../../Services/exchangeRateService";
 
 export default function BookingForm() {
   const [t] = useTranslation();
@@ -82,13 +83,13 @@ export default function BookingForm() {
               const rateVal = Number(pmsRoom.dailyRate) || 0;
               const rackUsd =
                 rateVal > 100
-                  ? localMatch.price || Math.round(rateVal / 135)
+                  ? localMatch.price || Math.round(rateVal / EMERGENCY_FALLBACK_RATE)
                   : rateVal || localMatch.price || 20;
               const directUsd = Math.round(rackUsd * 0.9); // 10% direct discount
               const rackNpr =
                 rateVal > 100
                   ? rateVal
-                  : localMatch.priceNprApprox || Math.round(rackUsd * 135);
+                  : localMatch.priceNprApprox || Math.round(rackUsd * EMERGENCY_FALLBACK_RATE);
               const directNpr = Math.round(rackNpr * 0.9);
 
               const matched = {
@@ -119,7 +120,7 @@ export default function BookingForm() {
 
         const fallbackRackUsd = Number(localMatch.price) || 20;
         const fallbackDirectUsd = Math.round(fallbackRackUsd * 0.9);
-        const fallbackRackNpr = localMatch.priceNprApprox || Math.round(fallbackRackUsd * 135);
+        const fallbackRackNpr = localMatch.priceNprApprox || Math.round(fallbackRackUsd * EMERGENCY_FALLBACK_RATE);
         const fallbackDirectNpr = Math.round(fallbackRackNpr * 0.9);
 
         setRoom({

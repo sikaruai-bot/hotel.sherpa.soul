@@ -1,23 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 
 export default function RoomsHero() {
   const { t } = useTranslation();
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    // Only register mousemove parallax on fine pointer devices (desktop) to save mobile battery and thread time
-    if (window.matchMedia("(pointer: fine)").matches) {
-      const handleMouseMove = (e) => {
-        setMousePosition({
-          x: (e.clientX / window.innerWidth - 0.5) * 20,
-          y: (e.clientY / window.innerHeight - 0.5) * 20,
-        });
-      };
-      window.addEventListener("mousemove", handleMouseMove);
-      return () => window.removeEventListener("mousemove", handleMouseMove);
-    }
-  }, []);
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-slate-900">

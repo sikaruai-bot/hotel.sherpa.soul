@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback, memo, Suspense } from "react";
 import { useParams, useSearchParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,14 +16,97 @@ import {
   FileText,
   Sparkles,
 } from "lucide-react";
-import { trackMetaEvent, trackBookingCompleted, initializeMetaPixel, trackBookingClick } from "../Components/Analytics/pixelEvents";
+import { trackMetaEvent, trackBookingCompleted, initializeMetaPixel, trackBookingClick, scheduleAfterInteraction } from "../Components/Analytics/pixelEvents";
 import api from "../Components/Utils/api";
 import { sendEmailNotification } from "../Components/Utils/emailService";
 import { useCMS } from "../Context/CMSContext";
 import { rooms as defaultRooms } from "../Components/HelperComponents/RoomsData";
 import { useExchangeRate } from "../Hooks/useExchangeRate";
+import { EMERGENCY_FALLBACK_RATE } from "../Services/exchangeRateService";
 
 // Meta Pixel is initialized in useEffect
+
+// Memoized Step 1 room card to avoid re-rendering unselected cards on form edits
+const Step1RoomCard = memo(function Step1RoomCard({
+  room,
+  isSelected,
+  onSelect,
+  formattedNpr,
+  perNightLabel,
+  directOffLabel,
+  guestLabel,
+  roomSelectedLabel,
+  selectThisRoomLabel,
+}) {
+  return (
+    <div
+      onClick={() => onSelect(room)}
+      className={`group relative rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 border-2 bg-white flex flex-col justify-between ${
+        isSelected
+          ? "border-[#FB6C01] ring-4 ring-[#FB6C01]/20 shadow-xl scale-[1.02]"
+          : "border-slate-200 hover:border-amber-400 hover:shadow-lg"
+      }`}
+    >
+      <div className="relative h-48 overflow-hidden bg-slate-100">
+        <img
+          src={room.image}
+          alt={`${room.title} - Hotel Sherpa Soul Thamel Kathmandu`}
+          loading="lazy"
+          decoding="async"
+          width="400"
+          height="260"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+        <div className="absolute top-3 left-3 bg-[#c2410c] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow">
+          {directOffLabel}
+        </div>
+        {isSelected && (
+          <div className="absolute top-3 right-3 bg-emerald-600 text-white p-1.5 rounded-full shadow-lg flex items-center justify-center">
+            <Check className="w-4 h-4 stroke-[3]" />
+          </div>
+        )}
+        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/75 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-xs">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-gray-400 line-through text-[11px]">${room.originalPrice || 20}</span>
+            <span className="font-bold text-[#FB6C01] text-sm">${room.price} USD</span>
+          </div>
+          <span className="text-amber-300 font-semibold">~{formattedNpr} {perNightLabel}</span>
+        </div>
+      </div>
+
+      <div className="p-5 flex-1 flex flex-col justify-between">
+        <div>
+          <h3 className="font-bold text-lg text-slate-900 mb-1">
+            {room.title}
+          </h3>
+          <p className="text-xs text-slate-500 mb-2 font-medium">
+            {room.bedInfo} • Max {room.maxGuests} {guestLabel}
+          </p>
+          <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+            {room.description}
+          </p>
+        </div>
+
+        <div className="pt-4 mt-4 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(room);
+            }}
+            className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all ${
+              isSelected
+                ? "bg-[#c2410c] text-white shadow-md"
+                : "bg-slate-100 text-slate-700 hover:bg-[#01366E] hover:text-white"
+            }`}
+          >
+            {isSelected ? roomSelectedLabel : selectThisRoomLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 export default function BookNowPage() {
   const { t } = useTranslation();
@@ -86,8 +169,8 @@ export default function BookNowPage() {
         roomNumber: budgetRoom?.roomNumber || "203",
         originalPrice: budgetRoom?.price || 20,
         price: Math.round((budgetRoom?.price || 20) * 0.9), // 10% direct discount: $18 USD
-        priceNpr: Math.round((budgetRoom?.priceNprApprox || 2700) * 0.9),
-        originalPriceNpr: budgetRoom?.priceNprApprox || 2700,
+        priceNpr: Math.round((budgetRoom?.priceNprApprox || Math.round((budgetRoom?.price || 20) * EMERGENCY_FALLBACK_RATE)) * 0.9),
+        originalPriceNpr: budgetRoom?.priceNprApprox || Math.round((budgetRoom?.price || 20) * EMERGENCY_FALLBACK_RATE),
         currency: "USD",
         maxGuests: budgetRoom?.guests || 4,
         bedInfo: t("homeRoomsData.budget.bed", budgetRoom?.beds || "1 King Bed + 1 Single Bed"),
@@ -105,8 +188,8 @@ export default function BookNowPage() {
         roomNumber: deluxeRoom?.roomNumber || "201",
         originalPrice: deluxeRoom?.price || 20,
         price: Math.round((deluxeRoom?.price || 20) * 0.9), // 10% direct discount: $18 USD
-        priceNpr: Math.round((deluxeRoom?.priceNprApprox || 2700) * 0.9),
-        originalPriceNpr: deluxeRoom?.priceNprApprox || 2700,
+        priceNpr: Math.round((deluxeRoom?.priceNprApprox || Math.round((deluxeRoom?.price || 20) * EMERGENCY_FALLBACK_RATE)) * 0.9),
+        originalPriceNpr: deluxeRoom?.priceNprApprox || Math.round((deluxeRoom?.price || 20) * EMERGENCY_FALLBACK_RATE),
         currency: "USD",
         maxGuests: deluxeRoom?.guests || 3,
         bedInfo: t("homeRoomsData.deluxe.bed", deluxeRoom?.beds ? `${deluxeRoom.beds} • Air Conditioned` : "1 King Bed • Air Conditioned"),
@@ -124,8 +207,8 @@ export default function BookNowPage() {
         roomNumber: familyRoom?.roomNumber || "301",
         originalPrice: familyRoom?.price || 30,
         price: Math.round((familyRoom?.price || 30) * 0.9), // 10% direct discount: $27 USD
-        priceNpr: Math.round((familyRoom?.priceNprApprox || 4000) * 0.9),
-        originalPriceNpr: familyRoom?.priceNprApprox || 4000,
+        priceNpr: Math.round((familyRoom?.priceNprApprox || Math.round((familyRoom?.price || 30) * EMERGENCY_FALLBACK_RATE)) * 0.9),
+        originalPriceNpr: familyRoom?.priceNprApprox || Math.round((familyRoom?.price || 30) * EMERGENCY_FALLBACK_RATE),
         currency: "USD",
         maxGuests: familyRoom?.guests || 4,
         bedInfo: t("homeRoomsData.family.bed", familyRoom?.beds ? `${familyRoom.beds} • Air Conditioned` : "King + Single • Air Conditioned"),
@@ -207,24 +290,25 @@ export default function BookNowPage() {
     : 1;
   const estimatedTotalUsd = selectedRoomObj ? estimatedNights * selectedRoomObj.price * (Number(formData.numberOfRooms) || 1) : 0;
 
-  const handleSelectRoom = (room) => {
-    trackBookingClick("book_now_room_card", {
-      room_type: room.label,
-      price: room.price,
-      source_page: "/book-now",
-      cta_text: "Select This Room",
-    });
+  const handleSelectRoom = useCallback((room) => {
     setMaxGuests(room.maxGuests);
     setFormData((prev) => ({
       ...prev,
       roomType: room.label,
       numberOfPeople: Math.min(prev.numberOfPeople || 2, room.maxGuests),
     }));
-  };
+    scheduleAfterInteraction(() => {
+      trackBookingClick("book_now_room_card", {
+        room_type: room.label,
+        price: room.price,
+        source_page: "/book-now",
+        cta_text: "Select This Room",
+      });
+    });
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (name === "roomType") {
       const selectedRoom = roomOptions.find((room) => room.label === value || room.title === value);
@@ -232,10 +316,14 @@ export default function BookNowPage() {
         setMaxGuests(selectedRoom.maxGuests);
         setFormData((prev) => ({
           ...prev,
+          roomType: value,
           numberOfPeople: Math.min(prev.numberOfPeople, selectedRoom.maxGuests),
         }));
+        return;
       }
     }
+
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleFileUpload = (e) => {
@@ -420,13 +508,6 @@ trackMetaEvent("Purchase", {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       {/* Sleek Hero Section */}
       <div className="relative min-h-[85vh] flex flex-col justify-center items-center py-24 sm:py-28 overflow-hidden bg-slate-900 bg-gradient-to-r from-[#01366E] via-[#0A2540] to-[#01366E]">
-        {/* Animated ambient glow */}
-        <div className="absolute top-6 left-10 w-24 h-24 bg-white/10 rounded-full blur-2xl animate-pulse" />
-        <div
-          className="absolute bottom-6 right-10 w-32 h-32 bg-amber-400/15 rounded-full blur-2xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
-
         <div className="relative z-10 flex items-center justify-center px-4">
           <div className="text-center text-white max-w-3xl pt-10 sm:pt-6">
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-5 py-1.5 mb-4 border border-white/20">
@@ -446,6 +527,7 @@ trackMetaEvent("Purchase", {
       </div>
 
       {/* Main Content */}
+      <Suspense fallback={null}>
       {!submitted ? (
         <div className="max-w-7xl mx-auto px-4 py-8 relative z-10">
           {/* Step 1: Visual 3 Room Categories */}
@@ -466,73 +548,18 @@ trackMetaEvent("Purchase", {
               {roomOptions.map((room) => {
                 const isSelected = formData.roomType === room.label || formData.roomType === room.title;
                 return (
-                  <div
+                  <Step1RoomCard
                     key={room.id}
-                    onClick={() => handleSelectRoom(room)}
-                    className={`group relative rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 border-2 bg-white flex flex-col justify-between ${
-                      isSelected
-                        ? "border-[#FB6C01] ring-4 ring-[#FB6C01]/20 shadow-xl scale-[1.02]"
-                        : "border-slate-200 hover:border-amber-400 hover:shadow-lg"
-                    }`}
-                  >
-                    <div className="relative h-48 overflow-hidden bg-slate-100">
-                      <img
-                        src={room.image}
-                        alt={`${room.title} - Hotel Sherpa Soul Thamel Kathmandu`}
-                        loading="lazy"
-                        decoding="async"
-                        width="400"
-                        height="260"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute top-3 left-3 bg-[#c2410c] text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shadow">
-                        {t("bookNowPage.directOff", "10% DIRECT OFF")}
-                      </div>
-                      {isSelected && (
-                        <div className="absolute top-3 right-3 bg-emerald-600 text-white p-1.5 rounded-full shadow-lg flex items-center justify-center">
-                          <Check className="w-4 h-4 stroke-[3]" />
-                        </div>
-                      )}
-                      <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between bg-black/75 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-xs">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-gray-400 line-through text-[11px]">${room.originalPrice || 20}</span>
-                          <span className="font-bold text-[#FB6C01] text-sm">${room.price} USD</span>
-                        </div>
-                        <span className="text-amber-300 font-semibold">~{formatNpr(room.price)} {t("roomsCard.perNight", "/ night")}</span>
-                      </div>
-                    </div>
-
-                    <div className="p-5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <h3 className="font-bold text-lg text-slate-900 mb-1">
-                          {room.title}
-                        </h3>
-                        <p className="text-xs text-slate-500 mb-2 font-medium">
-                          {room.bedInfo} • Max {room.maxGuests} {t("room.guest", "Guests")}
-                        </p>
-                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                          {room.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-4 mt-4 border-t border-slate-100">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleSelectRoom(room);
-                          }}
-                          className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all ${
-                            isSelected
-                              ? "bg-[#c2410c] text-white shadow-md"
-                              : "bg-slate-100 text-slate-700 hover:bg-[#01366E] hover:text-white"
-                          }`}
-                        >
-                          {isSelected ? t("bookNowPage.roomSelected", "✓ Room Selected") : t("bookNowPage.selectThisRoom", "Select This Room")}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                    room={room}
+                    isSelected={isSelected}
+                    onSelect={handleSelectRoom}
+                    formattedNpr={formatNpr(room.price)}
+                    perNightLabel={t("roomsCard.perNight", "/ night")}
+                    directOffLabel={t("bookNowPage.directOff", "10% DIRECT OFF")}
+                    guestLabel={t("room.guest", "Guests")}
+                    roomSelectedLabel={t("bookNowPage.roomSelected", "✓ Room Selected")}
+                    selectThisRoomLabel={t("bookNowPage.selectThisRoom", "Select This Room")}
+                  />
                 );
               })}
             </div>
@@ -1119,6 +1146,7 @@ trackMetaEvent("Purchase", {
           </div>
         </div>
       )}
+      </Suspense>
     </div>
   );
 }

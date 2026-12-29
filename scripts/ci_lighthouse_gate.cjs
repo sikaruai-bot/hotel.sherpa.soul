@@ -4,6 +4,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const puppeteer = require('puppeteer');
+const { verifyHydrationDom } = require('./check_hydration_dom.cjs');
 
 // Resolve Chrome path across environments (CI / Linux / Windows / Puppeteer cache)
 let chromePath = process.env.CHROME_PATH;
@@ -207,6 +208,8 @@ async function runSingleLighthouse(url, outputFile) {
     }
     await page.close();
   }
+  console.log('\n🔍 Verifying hydration DOM stability (no h1/root replacement)...');
+  const hydrationDom = await verifyHydrationDom(browser, `http://127.0.0.1:${PORT}`);
   await browser.close();
   try {
     fs.rmSync(tmpProfileDir, { recursive: true, force: true });
@@ -295,6 +298,11 @@ async function runSingleLighthouse(url, outputFile) {
   if (roomsRes.tbtNum > 200) failures.push(`/rooms TBT (${roomsRes.tbt}) exceeded 200ms threshold`);
   if (bookRes.tbtNum > 200) failures.push(`/book-now TBT (${bookRes.tbt}) exceeded 200ms threshold`);
 
+  // Gate 8: Prerendered <h1> and #root preservation across hydration
+  if (hydrationDom.failures.length > 0) {
+    failures.push(...hydrationDom.failures);
+  }
+
   const summaryData = {
     timestamp: new Date().toISOString(),
     status: failures.length === 0 ? 'PASSED' : 'FAILED',
@@ -302,7 +310,8 @@ async function runSingleLighthouse(url, outputFile) {
     medianHome,
     roomsRes,
     bookRes,
-    totalConsoleErrors
+    totalConsoleErrors,
+    hydrationDom: hydrationDom.results
   };
   fs.writeFileSync(path.join(OUTPUT_DIR, 'ci-summary.json'), JSON.stringify(summaryData, null, 2));
 

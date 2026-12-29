@@ -1,7 +1,7 @@
 import { startTransition } from "react";
 import { hydrateRoot, createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App.jsx";
+import App, { preloadRoute } from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import "./i18n.js";
 
@@ -40,7 +40,7 @@ if (rootElement) {
       // Preload BookingModal chunk during idle so booking CTA opens instantaneously
       if ("requestIdleCallback" in window) {
         window.requestIdleCallback(() => {
-          import("./Components/HelperComponents/BookingModal").catch(() => {});
+          import("./Components/HelperComponents/BookingModal").catch(() => { });
         }, { timeout: 2500 });
       }
     };
@@ -58,6 +58,18 @@ if (rootElement) {
         } else {
           await new Promise((resolve) => setTimeout(resolve, 0));
         }
+        try {
+          await preloadRoute(window.location.pathname);
+        } catch (e) { }
+      } else if (evt) {
+        // Non-tap pointer/keyboard/scroll interaction: hydrate immediately so links/CTAs attach
+        // before an upcoming click while warming the active route chunk in parallel.
+        preloadRoute(window.location.pathname).catch(() => { });
+      } else {
+        // Idle timer path: ensure active route chunk is resolved before hydrateRoot
+        try {
+          await preloadRoute(window.location.pathname);
+        } catch (e) { }
       }
       runHydration();
     };
@@ -77,26 +89,26 @@ if (rootElement) {
       window.addEventListener("scroll", onScrollFallback, { passive: true });
     }
 
-    // If interaction bootstrap already captured user activity, hydrate immediately (yielded)
-    if (typeof window !== "undefined" && window.__appInteractionTriggered) {
-      triggerHydration();
-    }
-
-    // Idle fallback after initial paint & audit window
+    // Idle hydration ~2100-2450 ms after load; prewarm route chunk at 1750 ms (after FCP/CSS settle)
     if (typeof window !== "undefined") {
+      const prewarmRoute = () => {
+        preloadRoute(window.location.pathname).catch(() => { });
+      };
       const scheduleIdle = () => {
         if ("requestIdleCallback" in window) {
-          window.requestIdleCallback(() => triggerHydration(), { timeout: 2000 });
+          window.requestIdleCallback(() => triggerHydration(), { timeout: 350 });
         } else {
-          setTimeout(() => triggerHydration(), 1000);
+          setTimeout(() => triggerHydration(), 250);
         }
       };
 
       if (document.readyState === "complete") {
-        setTimeout(scheduleIdle, 15000);
+        setTimeout(prewarmRoute, 1750);
+        setTimeout(scheduleIdle, 2100);
       } else {
         window.addEventListener("load", () => {
-          setTimeout(scheduleIdle, 15000);
+          setTimeout(prewarmRoute, 1750);
+          setTimeout(scheduleIdle, 2100);
         }, { once: true });
       }
     }

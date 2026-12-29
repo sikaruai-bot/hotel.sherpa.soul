@@ -1,9 +1,10 @@
 // Centralized USD -> NPR Exchange Rate Service with LocalStorage Caching
+import fallbackRateConfig from "./exchangeRateFallback.json";
 
 const CACHE_KEY_RATE = "HSS_USD_NPR_RATE";
 const CACHE_KEY_TIMESTAMP = "HSS_USD_NPR_TIMESTAMP";
 const CACHE_DURATION_MS = 12 * 60 * 60 * 1000; // 12 hours
-export const EMERGENCY_FALLBACK_RATE = 135;
+export const EMERGENCY_FALLBACK_RATE = fallbackRateConfig.USD_TO_NPR_FALLBACK_RATE;
 
 let inflightFetchPromise = null;
 

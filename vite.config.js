@@ -86,6 +86,11 @@ export default defineConfig({
             return "vendor-icons";
           }
 
+          // ---------- web-vitals (lazy telemetry chunk) ----------
+          if (id.includes("web-vitals")) {
+            return "vendor-vitals";
+          }
+
           // ---------- @vercel/blob (CMS only) ----------
           if (id.includes("@vercel/blob")) {
             return "vendor-blob";
