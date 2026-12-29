@@ -4,6 +4,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   lighthouse-gate:
     name: lighthouse-gate
@@ -28,7 +31,7 @@ jobs:
         run: npm run build
 
       - name: Install Lighthouse CLI
-        run: npm install -g lighthouse
+        run: npm install -g lighthouse@13.9.1
 
       - name: Run Lighthouse CI Gate
         run: npm run audit:ci
