@@ -1,0 +1,83 @@
+name: uptime-check
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uptime-check:
+    name: uptime-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Verify live production endpoints and HTML invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BASE_URL="https://hotelsherpasoul.com"
+          FORBIDDEN_PATTERN='aggregateRating|Verified Google Review|David M|Sophie & Liam|Kamal Gc|Furdiki'
+
+          fetch_with_retry() {
+            local url="$1"
+            local out_file="$2"
+            local allow_401="${3:-false}"
+            local max_retries=2
+            local attempt=0
+
+            while true; do
+              attempt=$((attempt + 1))
+              local cb
+              cb="$(date +%s)"
+              local target="${url}?cb=${cb}"
+              local status="000"
+
+              if [ "$allow_401" = "true" ]; then
+                status="$(curl -sS --max-time 20 -o "$out_file" -w '%{http_code}' "$target" || true)"
+                if [ "$status" = "200" ] || [ "$status" = "401" ]; then
+                  echo "OK [$status] $url (attempt $attempt)"
+                  return 0
+                fi
+                echo "WARN [$status] $url failed on attempt $attempt" >&2
+              else
+                if status="$(curl --fail-with-body -sS --max-time 20 -o "$out_file" -w '%{http_code}' "$target")" && [ "$status" = "200" ]; then
+                  echo "OK [200] $url (attempt $attempt)"
+                  return 0
+                fi
+                echo "WARN [$status] $url failed on attempt $attempt" >&2
+              fi
+
+              if [ "$attempt" -gt "$max_retries" ]; then
+                echo "ERROR: $url failed after $((max_retries + 1)) attempts" >&2
+                return 1
+              fi
+              sleep 5
+            done
+          }
+
+          for path in "/" "/rooms" "/reviews"; do
+            out="/tmp/html_$(echo "$path" | tr '/' '_').html"
+            fetch_with_retry "${BASE_URL}${path}" "$out" "false"
+            if grep -qiE "$FORBIDDEN_PATTERN" "$out"; then
+              echo "ERROR: Forbidden string matched on ${path}:" >&2
+              grep -niE "$FORBIDDEN_PATTERN" "$out" | head -n 10 >&2
+              exit 1
+            fi
+          done
+
+          for api_path in "/api/reviews" "/api/cms"; do
+            out="/tmp/api_$(echo "$api_path" | tr '/' '_').json"
+            fetch_with_retry "${BASE_URL}${api_path}" "$out" "false"
+            if ! jq empty "$out"; then
+              echo "ERROR: Invalid JSON returned from ${api_path}" >&2
+              exit 1
+            fi
+          done
+
+          fetch_with_retry "${BASE_URL}/api/rooms" "/tmp/api_rooms.json" "true"
+          echo "All production uptime checks passed."
