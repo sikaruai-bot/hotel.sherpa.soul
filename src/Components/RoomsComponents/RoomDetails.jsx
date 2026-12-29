@@ -21,6 +21,7 @@ import api from "../Utils/api";
 import { trackMetaEvent, trackBookingClick } from "../Analytics/pixelEvents";
 import { useCMS } from "../../Context/CMSContext";
 import { useExchangeRate } from "../../Hooks/useExchangeRate";
+import { EMERGENCY_FALLBACK_RATE } from "../../Services/exchangeRateService";
 
 export default function RoomDetail() {
   const { id } = useParams();
@@ -121,12 +122,12 @@ export default function RoomDetail() {
               const rateVal = Number(pmsRoom.dailyRate) || 0;
               const resolvedUsd =
                 rateVal > 100
-                  ? localMatch.price || Math.round(rateVal / 135)
+                  ? localMatch.price || Math.round(rateVal / EMERGENCY_FALLBACK_RATE)
                   : rateVal || localMatch.price || 20;
               const resolvedNpr =
                 rateVal > 100
                   ? rateVal
-                  : localMatch.priceNprApprox || Math.round(resolvedUsd * 135);
+                  : localMatch.priceNprApprox || Math.round(resolvedUsd * EMERGENCY_FALLBACK_RATE);
 
               setRoom({
                 ...localMatch,

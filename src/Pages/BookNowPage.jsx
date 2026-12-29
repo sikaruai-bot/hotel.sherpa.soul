@@ -22,6 +22,7 @@ import { sendEmailNotification } from "../Components/Utils/emailService";
 import { useCMS } from "../Context/CMSContext";
 import { rooms as defaultRooms } from "../Components/HelperComponents/RoomsData";
 import { useExchangeRate } from "../Hooks/useExchangeRate";
+import { EMERGENCY_FALLBACK_RATE } from "../Services/exchangeRateService";
 
 // Meta Pixel is initialized in useEffect
 
@@ -168,8 +169,8 @@ export default function BookNowPage() {
         roomNumber: budgetRoom?.roomNumber || "203",
         originalPrice: budgetRoom?.price || 20,
         price: Math.round((budgetRoom?.price || 20) * 0.9), // 10% direct discount: $18 USD
-        priceNpr: Math.round((budgetRoom?.priceNprApprox || 2700) * 0.9),
-        originalPriceNpr: budgetRoom?.priceNprApprox || 2700,
+        priceNpr: Math.round((budgetRoom?.priceNprApprox || Math.round((budgetRoom?.price || 20) * EMERGENCY_FALLBACK_RATE)) * 0.9),
+        originalPriceNpr: budgetRoom?.priceNprApprox || Math.round((budgetRoom?.price || 20) * EMERGENCY_FALLBACK_RATE),
         currency: "USD",
         maxGuests: budgetRoom?.guests || 4,
         bedInfo: t("homeRoomsData.budget.bed", budgetRoom?.beds || "1 King Bed + 1 Single Bed"),
@@ -187,8 +188,8 @@ export default function BookNowPage() {
         roomNumber: deluxeRoom?.roomNumber || "201",
         originalPrice: deluxeRoom?.price || 20,
         price: Math.round((deluxeRoom?.price || 20) * 0.9), // 10% direct discount: $18 USD
-        priceNpr: Math.round((deluxeRoom?.priceNprApprox || 2700) * 0.9),
-        originalPriceNpr: deluxeRoom?.priceNprApprox || 2700,
+        priceNpr: Math.round((deluxeRoom?.priceNprApprox || Math.round((deluxeRoom?.price || 20) * EMERGENCY_FALLBACK_RATE)) * 0.9),
+        originalPriceNpr: deluxeRoom?.priceNprApprox || Math.round((deluxeRoom?.price || 20) * EMERGENCY_FALLBACK_RATE),
         currency: "USD",
         maxGuests: deluxeRoom?.guests || 3,
         bedInfo: t("homeRoomsData.deluxe.bed", deluxeRoom?.beds ? `${deluxeRoom.beds} • Air Conditioned` : "1 King Bed • Air Conditioned"),
@@ -206,8 +207,8 @@ export default function BookNowPage() {
         roomNumber: familyRoom?.roomNumber || "301",
         originalPrice: familyRoom?.price || 30,
         price: Math.round((familyRoom?.price || 30) * 0.9), // 10% direct discount: $27 USD
-        priceNpr: Math.round((familyRoom?.priceNprApprox || 4000) * 0.9),
-        originalPriceNpr: familyRoom?.priceNprApprox || 4000,
+        priceNpr: Math.round((familyRoom?.priceNprApprox || Math.round((familyRoom?.price || 30) * EMERGENCY_FALLBACK_RATE)) * 0.9),
+        originalPriceNpr: familyRoom?.priceNprApprox || Math.round((familyRoom?.price || 30) * EMERGENCY_FALLBACK_RATE),
         currency: "USD",
         maxGuests: familyRoom?.guests || 4,
         bedInfo: t("homeRoomsData.family.bed", familyRoom?.beds ? `${familyRoom.beds} • Air Conditioned` : "King + Single • Air Conditioned"),

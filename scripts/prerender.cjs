@@ -1,5 +1,9 @@
 const fs = require('fs');
 const path = require('path');
+const { USD_TO_NPR_FALLBACK_RATE } = require('../src/Services/exchangeRateFallback.json');
+
+const formatNprAmount = (usdAmount) =>
+  Math.round(Number(usdAmount) * USD_TO_NPR_FALLBACK_RATE).toLocaleString('en-US');
 
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
 const INDEX_PATH = path.join(DIST_DIR, 'index.html');
@@ -150,7 +154,7 @@ function getBookingPageContent(roomTitle, roomId) {
       title: "Budget Family Room",
       originalPrice: 20,
       price: 18,
-      priceNpr: "2,673",
+      priceNpr: formatNprAmount(18),
       bed: "1 King Bed + 1 Single Bed",
       guests: 4,
       desc: "Features 1 King Bed + 1 Single Bed, en-suite bathroom, 24/7 hot shower, free Wi-Fi, and shared kitchen privileges.",
@@ -161,7 +165,7 @@ function getBookingPageContent(roomTitle, roomId) {
       title: "Deluxe Room (AC)",
       originalPrice: 20,
       price: 18,
-      priceNpr: "2,673",
+      priceNpr: formatNprAmount(18),
       bed: "1 King Bed • Air Conditioned",
       guests: 3,
       desc: "Air-conditioned boutique room with king bed, sofa seating, private modern bathroom, fast Wi-Fi, and peaceful atmosphere.",
@@ -172,7 +176,7 @@ function getBookingPageContent(roomTitle, roomId) {
       title: "Family Room (AC)",
       originalPrice: 30,
       price: 27,
-      priceNpr: "4,010",
+      priceNpr: formatNprAmount(27),
       bed: "King + Single • Air Conditioned",
       guests: 4,
       desc: "Spacious family suite with King + Single bed, full air conditioning, private modern washroom, and city views.",
@@ -290,9 +294,9 @@ function getBookingPageContent(roomTitle, roomId) {
               <div>
                 <label for="booking-roomType" class="block text-sm font-semibold text-slate-700 mb-2">Selected Room Category *</label>
                 <select id="booking-roomType" name="roomType" aria-label="Selected Room Category" class="w-full p-3.5 border border-slate-300 rounded-xl font-medium bg-white">
-                  <option value="Budget Family Room" ${currentRoomId === 1 ? 'selected' : ''}>Budget Family Room - $18 USD (~NPR 2,673)</option>
-                  <option value="Deluxe Room (AC)" ${currentRoomId === 2 ? 'selected' : ''}>Deluxe Room (AC) - $18 USD (~NPR 2,673)</option>
-                  <option value="Family Room (AC)" ${currentRoomId === 3 ? 'selected' : ''}>Family Room (AC) - $27 USD (~NPR 4,010)</option>
+                  <option value="Budget Family Room" ${currentRoomId === 1 ? 'selected' : ''}>Budget Family Room - $18 USD (~NPR ${formatNprAmount(18)})</option>
+                  <option value="Deluxe Room (AC)" ${currentRoomId === 2 ? 'selected' : ''}>Deluxe Room (AC) - $18 USD (~NPR ${formatNprAmount(18)})</option>
+                  <option value="Family Room (AC)" ${currentRoomId === 3 ? 'selected' : ''}>Family Room (AC) - $27 USD (~NPR ${formatNprAmount(27)})</option>
                 </select>
               </div>
             </div>
@@ -570,7 +574,7 @@ const ROUTES = [
                   <img src="/triple.webp" alt="Budget Family Room at Hotel Sherpa Soul Thamel Kathmandu" class="w-full h-full object-cover" width="400" height="260" loading="lazy" decoding="async" />
                   <div class="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-xs font-semibold">
                     <span class="text-amber-300 font-bold text-sm sm:text-base">$20 USD</span>
-                    <span class="text-slate-300 text-[11px] block">~NPR 2,700 / night</span>
+                    <span class="text-slate-300 text-[11px] block">~NPR ${formatNprAmount(20)} / night</span>
                   </div>
                 </div>
                 <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -595,7 +599,7 @@ const ROUTES = [
                   <img src="/changes_photo/singleBedWithSofa.webp" alt="Deluxe Room (AC) at Hotel Sherpa Soul Thamel Kathmandu" class="w-full h-full object-cover" width="400" height="260" loading="lazy" decoding="async" />
                   <div class="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-xs font-semibold">
                     <span class="text-amber-300 font-bold text-sm sm:text-base">$20 USD</span>
-                    <span class="text-slate-300 text-[11px] block">~NPR 2,700 / night</span>
+                    <span class="text-slate-300 text-[11px] block">~NPR ${formatNprAmount(20)} / night</span>
                   </div>
                 </div>
                 <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -617,7 +621,7 @@ const ROUTES = [
                   <img src="/changes_photo/doubleBed.webp" alt="Family Room (AC) at Hotel Sherpa Soul Thamel Kathmandu" class="w-full h-full object-cover" width="400" height="260" loading="lazy" decoding="async" />
                   <div class="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-xs font-semibold">
                     <span class="text-amber-300 font-bold text-sm sm:text-base">$30 USD</span>
-                    <span class="text-slate-300 text-[11px] block">~NPR 4,000 / night</span>
+                    <span class="text-slate-300 text-[11px] block">~NPR ${formatNprAmount(30)} / night</span>
                   </div>
                 </div>
                 <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
@@ -929,59 +933,113 @@ const ROUTES = [
             <p class="text-gray-500 text-sm">3 Room Categories Available</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 max-w-7xl mx-auto px-4">
-            <div class="group relative bg-white rounded-2xl shadow-md overflow-hidden">
+            <div class="group relative bg-white rounded-2xl shadow-md transition duration-200 ease-out overflow-hidden transform hover:shadow-lg hover:-translate-y-1">
               <div class="relative h-48 sm:h-56 lg:h-64 overflow-hidden bg-slate-100">
                 <img src="/triple.webp" alt="Budget Family Room - Hotel Sherpa Soul Kathmandu" class="w-full h-full object-cover" loading="lazy" decoding="async" width="400" height="256" />
-                <div class="absolute top-4 right-4 bg-[#01366E]/95 text-white px-3.5 py-1.5 rounded-xl text-right">
-                  <div class="flex items-center gap-1"><span class="text-[#c2410c] font-bold text-sm sm:text-base">$20 USD</span><span class="text-xs opacity-80">/ night</span></div>
-                  <span class="text-amber-200 text-xs font-medium">~NPR 2,700</span>
+                <div class="absolute top-4 right-4 bg-[#01366E]/95 backdrop-blur-md text-white px-3.5 py-1.5 rounded-xl shadow-lg flex flex-col items-end">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-gray-300 line-through text-xs">$20</span>
+                    <span class="text-[#FB6C01] font-bold text-sm sm:text-base">$18 USD</span>
+                    <span class="text-xs font-normal opacity-80">/ night</span>
+                  </div>
+                  <span class="text-amber-200 text-xs font-medium">~NPR ${formatNprAmount(18)}</span>
                 </div>
-                <div class="absolute top-4 left-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white px-3 py-1 rounded-full text-xs font-bold">🔥 Only 2 rooms left!</div>
+                <div class="absolute top-4 left-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1 z-10"><span>🔥</span> Only 2 rooms left!</div>
               </div>
-              <div class="p-6">
-                <h3 class="text-xl font-bold text-[#01366E] mb-1">Budget Family Room</h3>
-                <p class="text-xs text-slate-500 mb-4">3 Adults, 1 Child • 1 King Bed + 1 Single Bed</p>
-                <p class="text-sm text-slate-600 leading-relaxed mb-6">Features 1 King Bed + 1 Single Bed, en-suite bathroom, 24/7 hot shower, free Wi-Fi, and shared kitchen privileges.</p>
-                <div class="flex items-center gap-3">
-                  <a href="/book/budget-family-room" class="flex-1 py-3 px-4 bg-gradient-to-r from-[#FB6C01] to-amber-500 text-white text-center font-bold rounded-xl text-sm shadow-md">Book Room &rarr;</a>
+              <div class="relative p-5 sm:p-6 space-y-4">
+                <div>
+                  <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2">Budget Family Room</h3>
+                  <p class="text-sm font-semibold text-[#01366E] mb-2 leading-relaxed">1 King Bed + 1 Single Bed</p>
+                  <p class="text-sm text-gray-600 leading-relaxed line-clamp-2">Features 1 King Bed + 1 Single Bed, en-suite bathroom, 24/7 hot shower, free Wi-Fi, and shared kitchen privileges.</p>
+                </div>
+                <div class="flex items-baseline justify-between pt-1">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs text-slate-500 line-through">$20</span>
+                      <span class="text-xl font-bold text-[#01366E]">$18 USD</span>
+                      <span class="text-xs text-gray-500">/ night</span>
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-700 block">10% Direct OFF</span>
+                  </div>
+                  <span class="text-xs font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">~NPR ${formatNprAmount(18)}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 pt-3 border-t border-gray-100">
+                  <a href="/room/budget-family-room" class="flex-1"><span class="block text-center w-full px-4 py-2.5 border text-sm rounded-lg font-medium border-[#01366E] text-[#01366E]">View Details</span></a>
+                  <a href="/book/budget-family-room" class="flex-1"><span class="block text-center w-full px-4 py-2.5 text-white rounded-lg font-medium text-sm bg-[#01366E]">Book Now</span></a>
                 </div>
               </div>
             </div>
 
-            <div class="group relative bg-white rounded-2xl shadow-md overflow-hidden">
+            <div class="group relative bg-white rounded-2xl shadow-md transition duration-200 ease-out overflow-hidden transform hover:shadow-lg hover:-translate-y-1">
               <div class="relative h-48 sm:h-56 lg:h-64 overflow-hidden bg-slate-100">
                 <img src="/changes_photo/singleBedWithSofa.webp" alt="Deluxe Room (AC) - Hotel Sherpa Soul Kathmandu" class="w-full h-full object-cover" loading="lazy" decoding="async" width="400" height="256" />
-                <div class="absolute top-4 right-4 bg-[#01366E]/95 text-white px-3.5 py-1.5 rounded-xl text-right">
-                  <div class="flex items-center gap-1"><span class="text-[#c2410c] font-bold text-sm sm:text-base">$20 USD</span><span class="text-xs opacity-80">/ night</span></div>
-                  <span class="text-amber-200 text-xs font-medium">~NPR 2,700</span>
+                <div class="absolute top-4 right-4 bg-[#01366E]/95 backdrop-blur-md text-white px-3.5 py-1.5 rounded-xl shadow-lg flex flex-col items-end">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-gray-300 line-through text-xs">$20</span>
+                    <span class="text-[#FB6C01] font-bold text-sm sm:text-base">$18 USD</span>
+                    <span class="text-xs font-normal opacity-80">/ night</span>
+                  </div>
+                  <span class="text-amber-200 text-xs font-medium">~NPR ${formatNprAmount(18)}</span>
                 </div>
-                <div class="absolute top-4 left-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white px-3 py-1 rounded-full text-xs font-bold">🔥 Only 2 rooms left!</div>
+                <div class="absolute top-4 left-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1 z-10"><span>🔥</span> Only 2 rooms left!</div>
               </div>
-              <div class="p-6">
-                <h3 class="text-xl font-bold text-[#01366E] mb-1">Deluxe Room (AC)</h3>
-                <p class="text-xs text-slate-500 mb-4">2 Adults, 1 Child • 1 King Bed • Air Conditioned</p>
-                <p class="text-sm text-slate-600 leading-relaxed mb-6">Air-conditioned boutique room with king bed, sofa seating, private modern bathroom, fast Wi-Fi, and peaceful atmosphere.</p>
-                <div class="flex items-center gap-3">
-                  <a href="/book/deluxe-room" class="flex-1 py-3 px-4 bg-gradient-to-r from-[#FB6C01] to-amber-500 text-white text-center font-bold rounded-xl text-sm shadow-md">Book Room &rarr;</a>
+              <div class="relative p-5 sm:p-6 space-y-4">
+                <div>
+                  <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2">Deluxe Room (AC)</h3>
+                  <p class="text-sm font-semibold text-[#01366E] mb-2 leading-relaxed">1 King Bed • Air Conditioned</p>
+                  <p class="text-sm text-gray-600 leading-relaxed line-clamp-2">Air-conditioned boutique room with king bed, sofa seating, private modern bathroom, fast Wi-Fi, and peaceful atmosphere.</p>
+                </div>
+                <div class="flex items-baseline justify-between pt-1">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs text-slate-500 line-through">$20</span>
+                      <span class="text-xl font-bold text-[#01366E]">$18 USD</span>
+                      <span class="text-xs text-gray-500">/ night</span>
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-700 block">10% Direct OFF</span>
+                  </div>
+                  <span class="text-xs font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">~NPR ${formatNprAmount(18)}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 pt-3 border-t border-gray-100">
+                  <a href="/room/deluxe-room" class="flex-1"><span class="block text-center w-full px-4 py-2.5 border text-sm rounded-lg font-medium border-[#01366E] text-[#01366E]">View Details</span></a>
+                  <a href="/book/deluxe-room" class="flex-1"><span class="block text-center w-full px-4 py-2.5 text-white rounded-lg font-medium text-sm bg-[#01366E]">Book Now</span></a>
                 </div>
               </div>
             </div>
 
-            <div class="group relative bg-white rounded-2xl shadow-md overflow-hidden">
+            <div class="group relative bg-white rounded-2xl shadow-md transition duration-200 ease-out overflow-hidden transform hover:shadow-lg hover:-translate-y-1">
               <div class="relative h-48 sm:h-56 lg:h-64 overflow-hidden bg-slate-100">
                 <img src="/changes_photo/doubleBed.webp" alt="Family Room (AC) - Hotel Sherpa Soul Kathmandu" class="w-full h-full object-cover" loading="lazy" decoding="async" width="400" height="256" />
-                <div class="absolute top-4 right-4 bg-[#01366E]/95 text-white px-3.5 py-1.5 rounded-xl text-right">
-                  <div class="flex items-center gap-1"><span class="text-[#c2410c] font-bold text-sm sm:text-base">$30 USD</span><span class="text-xs opacity-80">/ night</span></div>
-                  <span class="text-amber-200 text-xs font-medium">~NPR 4,000</span>
+                <div class="absolute top-4 right-4 bg-[#01366E]/95 backdrop-blur-md text-white px-3.5 py-1.5 rounded-xl shadow-lg flex flex-col items-end">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-gray-300 line-through text-xs">$30</span>
+                    <span class="text-[#FB6C01] font-bold text-sm sm:text-base">$27 USD</span>
+                    <span class="text-xs font-normal opacity-80">/ night</span>
+                  </div>
+                  <span class="text-amber-200 text-xs font-medium">~NPR ${formatNprAmount(27)}</span>
                 </div>
-                <div class="absolute top-4 left-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white px-3 py-1 rounded-full text-xs font-bold">🔥 Only 2 rooms left!</div>
+                <div class="absolute top-4 left-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1 z-10"><span>🔥</span> Only 2 rooms left!</div>
               </div>
-              <div class="p-6">
-                <h3 class="text-xl font-bold text-[#01366E] mb-1">Family Room (AC)</h3>
-                <p class="text-xs text-slate-500 mb-4">3 Adults, 1 Child • King Bed + Single Bed • AC</p>
-                <p class="text-sm text-slate-600 leading-relaxed mb-6">Extra spacious deluxe family accommodation with air conditioning, premium linen, hot shower, and shared kitchen access.</p>
-                <div class="flex items-center gap-3">
-                  <a href="/book/family-room" class="flex-1 py-3 px-4 bg-gradient-to-r from-[#FB6C01] to-amber-500 text-white text-center font-bold rounded-xl text-sm shadow-md">Book Room &rarr;</a>
+              <div class="relative p-5 sm:p-6 space-y-4">
+                <div>
+                  <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2">Family Room (AC)</h3>
+                  <p class="text-sm font-semibold text-[#01366E] mb-2 leading-relaxed">King Bed + Single Bed • AC</p>
+                  <p class="text-sm text-gray-600 leading-relaxed line-clamp-2">Extra spacious deluxe family accommodation with air conditioning, premium linen, hot shower, and shared kitchen access.</p>
+                </div>
+                <div class="flex items-baseline justify-between pt-1">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs text-slate-500 line-through">$30</span>
+                      <span class="text-xl font-bold text-[#01366E]">$27 USD</span>
+                      <span class="text-xs text-gray-500">/ night</span>
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-700 block">10% Direct OFF</span>
+                  </div>
+                  <span class="text-xs font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">~NPR ${formatNprAmount(27)}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 pt-3 border-t border-gray-100">
+                  <a href="/room/family-room" class="flex-1"><span class="block text-center w-full px-4 py-2.5 border text-sm rounded-lg font-medium border-[#01366E] text-[#01366E]">View Details</span></a>
+                  <a href="/book/family-room" class="flex-1"><span class="block text-center w-full px-4 py-2.5 text-white rounded-lg font-medium text-sm bg-[#01366E]">Book Now</span></a>
                 </div>
               </div>
             </div>
@@ -1239,7 +1297,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/triple.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Budget Family Room ($18 / ~NPR 2,673)', 1)
+    content: getBookingPageContent(`Budget Family Room ($18 / ~NPR ${formatNprAmount(18)})`, 1)
   },
   {
     path: '/room/deluxe-room',
@@ -1250,7 +1308,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/deluxeRoom_ai.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Deluxe Room (AC) ($18 / ~NPR 2,673)', 2)
+    content: getBookingPageContent(`Deluxe Room (AC) ($18 / ~NPR ${formatNprAmount(18)})`, 2)
   },
   {
     path: '/room/family-room',
@@ -1261,7 +1319,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/doubleBed.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Family Room (AC) ($27 / ~NPR 4,010)', 3)
+    content: getBookingPageContent(`Family Room (AC) ($27 / ~NPR ${formatNprAmount(27)})`, 3)
   },
   {
     path: '/book/budget-family-room',
@@ -1272,7 +1330,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/triple.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Budget Family Room ($18 / ~NPR 2,673)', 1)
+    content: getBookingPageContent(`Book Budget Family Room ($18 / ~NPR ${formatNprAmount(18)})`, 1)
   },
   {
     path: '/book/deluxe-room',
@@ -1283,7 +1341,7 @@ const ROUTES = [
     preload: `
     <link rel="preload" as="image" href="/changes_photo/singleBedWithSofa.webp" type="image/webp" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Deluxe Room (AC) ($18 / ~NPR 2,673)', 2)
+    content: getBookingPageContent(`Book Deluxe Room (AC) ($18 / ~NPR ${formatNprAmount(18)})`, 2)
   },
   {
     path: '/book/family-room',
@@ -1295,7 +1353,7 @@ const ROUTES = [
     <link rel="preload" as="image" href="/changes_photo/doubleBed-mobile.webp" type="image/webp" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" as="image" href="/changes_photo/doubleBed.webp" type="image/webp" media="(min-width: 769px)" fetchpriority="high" />
     `,
-    content: getBookingPageContent('Book Family Room (AC) ($27 / ~NPR 4,010)', 3)
+    content: getBookingPageContent(`Book Family Room (AC) ($27 / ~NPR ${formatNprAmount(27)})`, 3)
   },
   {
     path: '/gallery',
