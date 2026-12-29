@@ -503,15 +503,10 @@ export default async function handler(req, res) {
         });
       }
 
-      // Check if guest has already submitted a review (if detectable)
+      // Check if guest has already submitted a review (explicit flag only)
       const hasReviewedExplicit = Boolean(b.hasReviewed || req.body?.hasReviewed);
-      const knownReviewers = ["kamal gc", "furdiki sherpa", "david m.", "sophie & liam"];
-      const guestNameNorm = String(guestName).toLowerCase().trim();
-      const hasReviewedDetected =
-        hasReviewedExplicit ||
-        knownReviewers.some((k) => guestNameNorm.includes(k) || k.includes(guestNameNorm));
 
-      if (hasReviewedDetected) {
+      if (hasReviewedExplicit) {
         console.log(
           `[Email Dispatch] Guest "${guestName}" (${guestEmail}) already submitted a review. Skipping post-checkout email.`
         );
