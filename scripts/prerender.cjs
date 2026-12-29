@@ -294,6 +294,7 @@ function getBookingPageContent(roomTitle, roomId) {
               <div>
                 <label for="booking-roomType" class="block text-sm font-semibold text-slate-700 mb-2">Selected Room Category *</label>
                 <select id="booking-roomType" name="roomType" aria-label="Selected Room Category" class="w-full p-3.5 border border-slate-300 rounded-xl font-medium bg-white">
+                  <option value="" ${!currentRoomId ? 'selected' : ''}>Select Room Type</option>
                   <option value="Budget Family Room" ${currentRoomId === 1 ? 'selected' : ''}>Budget Family Room - $18 USD (~NPR ${formatNprAmount(18)})</option>
                   <option value="Deluxe Room (AC)" ${currentRoomId === 2 ? 'selected' : ''}>Deluxe Room (AC) - $18 USD (~NPR ${formatNprAmount(18)})</option>
                   <option value="Family Room (AC)" ${currentRoomId === 3 ? 'selected' : ''}>Family Room (AC) - $27 USD (~NPR ${formatNprAmount(27)})</option>
