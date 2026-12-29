@@ -292,12 +292,14 @@ export default function HomeGoogleReviews() {
                     </div>
 
                     {/* Review Text */}
-                    <div className="relative mb-6">
-                      <Quote className="w-6 h-6 text-amber-500/20 absolute -top-1 -left-1 pointer-events-none" />
-                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed relative z-10 italic pl-3">
-                        "{rev.text}"
-                      </p>
-                    </div>
+                    {Boolean(rev.text && String(rev.text).trim()) && (
+                      <div className="relative mb-6">
+                        <Quote className="w-6 h-6 text-amber-500/20 absolute -top-1 -left-1 pointer-events-none" />
+                        <p className="text-xs sm:text-sm text-slate-200 leading-relaxed relative z-10 italic pl-3">
+                          "{rev.text}"
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   {/* Card Footer */}
